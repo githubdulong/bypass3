@@ -14,7 +14,7 @@ A standalone iOS app that removes the 3-app sideload limit for free Apple IDs.
 - Scans sideloaded apps under `/private/var/containers/Bundle/Application`
 - Temporarily escalates to root-level write access only for apps that need processing
 - Removes the `com.apple.installd.validatedByFreeProfile` extended attribute
-- Restores read access after processing; runs repeatedly in the same process without rebooting
+- Restores read access after processing; runs repeatedly in the same process 
 - Minimal UI with only what the bypass needs, plus a live console
 - Icon and UI adapt to light/dark mode automatically
 - Bilingual UI and logs (follows system language: Chinese / English)
