@@ -11,6 +11,8 @@ struct ContentView: View {
     private var orange: Color { Color(uiColor: .systemOrange) }
     private var red: Color { Color(uiColor: .systemRed) }
 
+    private var cardBackground: Color { Color(uiColor: .secondarySystemGroupedBackground) }
+
     private var statusTint: Color {
         switch mgr.phase {
         case .preparing, .ready: return blue
@@ -46,10 +48,10 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            background
+            Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 14) {
                     header
                     statusCard
                     actionButton
@@ -59,34 +61,14 @@ struct ContentView: View {
                     }
 
                     consoleCard
-
                     footer
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 10)
-                .padding(.bottom, 26)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
         }
         .onAppear { mgr.bootstrap() }
-    }
-
-    private var background: some View {
-        ZStack {
-            Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
-
-            Circle()
-                .fill(blue.opacity(colorScheme == .dark ? 0.22 : 0.13))
-                .frame(width: 360, height: 360)
-                .blur(radius: 80)
-                .offset(x: 150, y: -310)
-
-            Circle()
-                .fill(Color(uiColor: .systemRed).opacity(colorScheme == .dark ? 0.18 : 0.10))
-                .frame(width: 330, height: 330)
-                .blur(radius: 90)
-                .offset(x: -170, y: 120)
-        }
-        .ignoresSafeArea()
     }
 
     private var header: some View {
@@ -94,17 +76,16 @@ struct ContentView: View {
             Image(colorScheme == .dark ? "BrandMarkDark" : "BrandMarkLight")
                 .resizable()
                 .scaledToFill()
-                .frame(width: 58, height: 58)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .frame(width: 54, height: 54)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(colorScheme == .dark ? 0.12 : 0.55), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(Color.primary.opacity(0.08), lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.15), radius: 12, y: 7)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("Unlimit3")
-                    .font(.system(size: 29, weight: .heavy, design: .rounded))
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -127,18 +108,16 @@ struct ContentView: View {
         HStack(spacing: 5) {
             Circle()
                 .fill(statusTint)
-                .frame(width: 7, height: 7)
-                .shadow(color: statusTint.opacity(0.55), radius: 4)
+                .frame(width: 6, height: 6)
 
             Text(statusPillText)
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(statusTint)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(Color.primary.opacity(0.07), lineWidth: 1))
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(statusTint.opacity(0.12), in: Capsule())
     }
 
     private var statusPillText: String {
@@ -152,33 +131,25 @@ struct ContentView: View {
     }
 
     private var statusCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 13) {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(alignment: .top, spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [statusTint.opacity(0.26), statusTint.opacity(0.10)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    Circle()
-                        .stroke(statusTint.opacity(0.22), lineWidth: 1)
+                        .fill(statusTint.opacity(0.13))
 
                     Image(systemName: statusIcon)
-                        .font(.system(size: 21, weight: .bold))
+                        .font(.system(size: 19, weight: .bold))
                         .foregroundStyle(statusTint)
                 }
-                .frame(width: 48, height: 48)
+                .frame(width: 46, height: 46)
 
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(mgr.statusTitle)
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(size: 19, weight: .bold, design: .rounded))
                         .foregroundStyle(.primary)
 
                     Text(mgr.statusDetail)
-                        .font(.system(size: 14, weight: .regular))
+                        .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -191,7 +162,7 @@ struct ContentView: View {
             }
 
             if !mgr.apps.isEmpty {
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     statTile(
                         icon: "shippingbox.fill",
                         value: "\(mgr.apps.count)",
@@ -215,41 +186,23 @@ struct ContentView: View {
                 }
             }
         }
-        .padding(17)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(colorScheme == .dark ? 0.16 : 0.65),
-                            statusTint.opacity(0.16),
-                            Color.clear
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.28 : 0.07), radius: 20, y: 10)
+        .background(cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func statTile(icon: String, value: String, label: String, tint: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 26, height: 26)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(value)
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                 Text(label)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -257,64 +210,47 @@ struct ContentView: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 9)
         .frame(maxWidth: .infinity)
-        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.primary.opacity(0.05), lineWidth: 1)
-        )
+        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var actionButton: some View {
         Button {
             mgr.oneTapBypass()
         } label: {
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 if mgr.phase == .running {
                     ProgressView()
                         .controlSize(.small)
                         .tint(blue)
                 } else {
                     Image(systemName: mgr.phase == .done ? "arrow.triangle.2.circlepath" : "lock.open.fill")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(blue)
+                        .font(.system(size: 16, weight: .semibold))
                 }
 
                 Text(mgr.actionTitle)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundStyle(blue)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
             }
+            .foregroundStyle(blue)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .padding(.vertical, 15)
             .background(
-                LinearGradient(
-                    colors: [
-                        blue.opacity(colorScheme == .dark ? 0.26 : 0.15),
-                        indigo.opacity(colorScheme == .dark ? 0.18 : 0.11)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                in: RoundedRectangle(cornerRadius: 19, style: .continuous)
+                blue.opacity(colorScheme == .dark ? 0.20 : 0.12),
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 19, style: .continuous)
-                    .stroke(blue.opacity(colorScheme == .dark ? 0.38 : 0.24), lineWidth: 1)
-            )
-            .shadow(color: blue.opacity(mgr.canTapAction ? 0.12 : 0), radius: 14, y: 7)
         }
         .buttonStyle(.plain)
         .disabled(!mgr.canTapAction)
-        .opacity(mgr.canTapAction ? 1 : 0.48)
+        .opacity(mgr.canTapAction ? 1 : 0.45)
     }
 
     private var appSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             HStack {
                 Label("侧载应用", systemImage: "square.stack.3d.up.fill")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
 
                 Spacer()
@@ -322,7 +258,7 @@ struct ContentView: View {
                 Text("已解除 \(bypassedCount)/\(mgr.apps.count)")
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(green)
-                    .padding(.horizontal, 9)
+                    .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(green.opacity(0.12), in: Capsule())
             }
@@ -334,17 +270,12 @@ struct ContentView: View {
 
                     if index < mgr.apps.count - 1 {
                         Divider()
-                            .overlay(Color.primary.opacity(0.07))
-                            .padding(.leading, 66)
+                            .overlay(Color.primary.opacity(0.08))
+                            .padding(.leading, 68)
                     }
                 }
             }
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Color.primary.opacity(0.06), lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.20 : 0.05), radius: 15, y: 7)
+            .background(cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 
@@ -354,18 +285,14 @@ struct ContentView: View {
                 Image(uiImage: icon)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 44, height: 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-                    )
+                    .frame(width: 42, height: 42)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             } else {
                 Image(systemName: "app.fill")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 44, height: 44)
-                    .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .frame(width: 42, height: 42)
+                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -375,8 +302,8 @@ struct ContentView: View {
                     .lineLimit(1)
 
                 Text(app.bundleID)
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary.opacity(0.85))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.tertiary)
                     .lineLimit(1)
             }
 
@@ -385,21 +312,19 @@ struct ContentView: View {
             if app.bypassed {
                 ZStack {
                     Circle()
-                        .fill(green.opacity(0.14))
-                    Circle()
-                        .stroke(green.opacity(0.26), lineWidth: 1)
+                        .fill(green.opacity(0.12))
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .heavy))
                         .foregroundStyle(green)
                 }
-                .frame(width: 29, height: 29)
+                .frame(width: 28, height: 28)
             } else {
                 Text("待处理")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(orange)
-                    .padding(.horizontal, 9)
+                    .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(orange.opacity(0.13), in: Capsule())
+                    .background(orange.opacity(0.12), in: Capsule())
             }
         }
         .padding(.horizontal, 14)
@@ -408,20 +333,14 @@ struct ContentView: View {
 
     private var consoleCard: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    Circle().fill(Color(red: 1.0, green: 0.27, blue: 0.23)).frame(width: 8, height: 8)
-                    Circle().fill(Color(red: 1.0, green: 0.74, blue: 0.18)).frame(width: 8, height: 8)
-                    Circle().fill(Color(red: 0.20, green: 0.82, blue: 0.46)).frame(width: 8, height: 8)
-                }
+            HStack(spacing: 6) {
+                Text("运行日志")
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.primary)
 
-                Text("LIVE CONSOLE")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color(red: 0.58, green: 0.85, blue: 1.0))
-
-                Text("\(logLines.count) lines")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color.white.opacity(0.36))
+                Text("\(logLines.count) 行")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.tertiary)
 
                 Spacer()
 
@@ -432,56 +351,47 @@ struct ContentView: View {
                         Image(systemName: "doc.on.doc")
                         Text("复制")
                     }
-                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Color.white.opacity(0.72))
-                    .padding(.horizontal, 8)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 9)
                     .padding(.vertical, 5)
-                    .background(Color.white.opacity(0.08), in: Capsule())
+                    .background(Color.primary.opacity(0.06), in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
 
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.15),
-                            Color(red: 0.25, green: 0.72, blue: 1.0).opacity(0.25),
-                            Color.clear
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(height: 1)
+            Divider()
+                .overlay(Color.primary.opacity(0.08))
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 5) {
+                    LazyVStack(alignment: .leading, spacing: 4) {
                         if logLines.isEmpty {
                             Text("等待运行日志…")
                                 .font(.system(size: 11, design: .monospaced))
-                                .foregroundStyle(Color.white.opacity(0.35))
+                                .foregroundStyle(.tertiary)
                                 .padding(.vertical, 8)
                         } else {
                             ForEach(Array(logLines.enumerated()), id: \.offset) { index, line in
-                                HStack(alignment: .top, spacing: 6) {
+                                HStack(alignment: .top, spacing: 5) {
                                     Text("›")
-                                        .foregroundStyle(Color(red: 0.35, green: 0.78, blue: 1.0).opacity(0.55))
+                                        .foregroundStyle(.tertiary)
                                     Text(line)
+                                        .font(.system(size: 11, design: .monospaced))
                                         .foregroundStyle(logColor(for: line))
                                         .fixedSize(horizontal: false, vertical: true)
+                                        .textSelection(.enabled)
                                 }
                                 .id(index)
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(13)
+                    .padding(12)
                 }
-                .frame(height: 190)
+                .frame(height: 200)
                 .onChange(of: logLines.count) { _ in
                     guard let last = logLines.indices.last else { return }
                     withAnimation(.easeOut(duration: 0.15)) {
@@ -490,78 +400,37 @@ struct ContentView: View {
                 }
             }
         }
-        .background(
-            ZStack {
-                Color(red: 0.035, green: 0.043, blue: 0.070)
-
-                RadialGradient(
-                    colors: [
-                        Color(red: 0.12, green: 0.48, blue: 1.0).opacity(0.20),
-                        Color.clear
-                    ],
-                    center: .topLeading,
-                    startRadius: 0,
-                    endRadius: 260
-                )
-
-                RadialGradient(
-                    colors: [
-                        Color(red: 1.0, green: 0.16, blue: 0.35).opacity(0.13),
-                        Color.clear
-                    ],
-                    center: .bottomTrailing,
-                    startRadius: 0,
-                    endRadius: 220
-                )
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.35, green: 0.78, blue: 1.0).opacity(0.28),
-                            Color.white.opacity(0.06),
-                            Color(red: 1.0, green: 0.20, blue: 0.40).opacity(0.20)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.45 : 0.22), radius: 18, y: 9)
+        .background(cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func logColor(for line: String) -> Color {
         let lower = line.lowercased()
         if lower.contains("failed") || lower.contains("error") || lower.contains("refusing") || lower.contains("unavailable") {
-            return Color(red: 1.0, green: 0.47, blue: 0.52)
+            return red
         }
         if lower.contains("escaped") || lower.contains("ready") || lower.contains("success") || lower.contains("done") {
-            return Color(red: 0.48, green: 0.95, blue: 0.64)
+            return green
         }
         if lower.contains("warn") {
-            return Color(red: 1.0, green: 0.82, blue: 0.42)
+            return orange
         }
         if line.hasPrefix("(sbx)") {
-            return Color(red: 0.56, green: 0.88, blue: 1.0)
+            return blue
         }
         if line.hasPrefix("(ds)") {
-            return Color(red: 0.78, green: 0.82, blue: 1.0)
+            return indigo
         }
-        return Color.white.opacity(0.70)
+        return Color.primary.opacity(0.70)
     }
 
     private var footer: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 5) {
             Text("每次侧载新应用后，再点一次即可。")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.2")
+            Text("Unlimit3 1.0.3")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
         }
