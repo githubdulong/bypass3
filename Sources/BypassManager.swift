@@ -135,6 +135,25 @@ final class BypassManager: ObservableObject {
         }
     }
 
+    /// 手动刷新侧载应用列表（解除限制后沙盒可读，才能列出 App）。
+    func refreshApps() {
+        guard !isBusy else { return }
+        appendLog(L10n.t("(scan) 刷新应用列表…", "(scan) refreshing app list…"))
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let scanned = Self.scanApps()
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if scanned.isEmpty {
+                    self.appendLog(L10n.t("(scan) 暂未发现侧载应用（沙盒受限，需先解除限制）", "(scan) no sideloaded apps found (sandbox limited; unlock first)"))
+                } else {
+                    let done = scanned.filter { $0.bypassed }.count
+                    self.apps = scanned
+                    self.appendLog(L10n.t("(scan) 检测到 \(scanned.count) 个侧载应用 · \(done) 个已解除", "(scan) \(scanned.count) sideloaded app(s) · \(done) already removed"))
+                }
+            }
+        }
+    }
+
     func oneTapBypass() {
         guard canTapAction else { return }
 

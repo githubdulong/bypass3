@@ -5,7 +5,6 @@ struct ContentView: View {
     @ObservedObject private var mgr = BypassManager.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var showRebootConfirm = false
-    @State private var logViewHeight: CGFloat = 140
 
     private var blue: Color { Color(uiColor: .systemBlue) }
     private var indigo: Color { Color(uiColor: .systemIndigo) }
@@ -420,23 +419,8 @@ struct ContentView: View {
                 .fill(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.07))
                 .frame(height: 1)
 
-            SelectableLogView(attributed: attributedLog, maxHeight: 240, measuredHeight: $logViewHeight)
-                .frame(height: logViewHeight)
-
-            HStack(spacing: 5) {
-                Text("$")
-                    .foregroundStyle(termGreen)
-                if mgr.isBusy {
-                    Text(L10n.t("运行中", "running"))
-                        .foregroundStyle(termDim)
-                }
-                BlockCursor(tint: termGreen)
-                Spacer(minLength: 0)
-            }
-            .font(.system(size: 11.5, design: .monospaced))
-            .padding(.horizontal, 14)
-            .padding(.top, 2)
-            .padding(.bottom, 11)
+            SelectableLogView(attributed: attributedLog, cursorColor: logPalette.green)
+                .frame(height: 240)
         }
         .background(termBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
@@ -511,6 +495,17 @@ struct ContentView: View {
                 ]))
             }
         }
+        if out.length > 0 {
+            out.append(NSAttributedString(string: " ", attributes: [
+                .font: font,
+                .paragraphStyle: para
+            ]))
+        }
+        out.append(NSAttributedString(string: "▊", attributes: [
+            .font: font,
+            .foregroundColor: logPalette.green,
+            .paragraphStyle: para
+        ]))
         return out
     }
 
@@ -570,6 +565,18 @@ struct ContentView: View {
                 }
 
                 Spacer(minLength: 0)
+
+                Button {
+                    mgr.refreshApps()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(blue)
+                        .frame(width: 28, height: 28)
+                        .background(blue.opacity(0.12), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("刷新应用列表", "Refresh app list"))
             }
         }
         .padding(.horizontal, 14)
@@ -675,26 +682,43 @@ struct LogPalette {
 /// 可自由选取段落的日志视图（UITextView 包一层）：支持拖拽选取、跨行复制、长按调系统菜单。
 struct SelectableLogView: UIViewRepresentable {
     let attributed: NSAttributedString
-    let maxHeight: CGFloat
-    @Binding var measuredHeight: CGFloat
+    let cursorColor: UIColor
 
     final class Coordinator {
-        var lastHeight: CGFloat = 0
-        let maxHeight: CGFloat
-        let onHeight: (CGFloat) -> Void
-        init(maxHeight: CGFloat, onHeight: @escaping (CGFloat) -> Void) {
-            self.maxHeight = maxHeight
-            self.onHeight = onHeight
+        weak var textView: UITextView?
+        var cursorColor: UIColor = .systemGreen
+        var timer: Timer?
+        var phaseOn = true
+
+        func start() {
+            guard timer == nil else { return }
+            let t = Timer(timeInterval: 0.55, repeats: true) { [weak self] _ in
+                self?.tick()
+            }
+            RunLoop.main.add(t, forMode: .common)
+            timer = t
+        }
+
+        func stop() {
+            timer?.invalidate()
+            timer = nil
+        }
+
+        func tick() {
+            guard let tv = textView else { return }
+            let len = tv.textStorage.length
+            guard len > 0, tv.textStorage.string.hasSuffix("▊") else { return }
+            phaseOn.toggle()
+            let visible = tv.selectedRange.length > 0 || phaseOn
+            tv.textStorage.addAttribute(
+                .foregroundColor,
+                value: visible ? cursorColor : cursorColor.withAlphaComponent(0),
+                range: NSRange(location: len - 1, length: 1)
+            )
         }
     }
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(maxHeight: maxHeight) { value in
-            if abs(measuredHeight - value) >= 1 {
-                measuredHeight = value
-            }
-        }
-    }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> UITextView {
         let tv = UITextView()
@@ -711,27 +735,14 @@ struct SelectableLogView: UIViewRepresentable {
         tv.dataDetectorTypes = []
         tv.contentInsetAdjustmentBehavior = .never
         tv.showsVerticalScrollIndicator = true
+        context.coordinator.textView = tv
+        context.coordinator.cursorColor = cursorColor
+        context.coordinator.start()
         return tv
     }
 
     func updateUIView(_ tv: UITextView, context: Context) {
-        let coord = context.coordinator
-        coord.minHeightCheck(tv, attributed: attributed)
-        measure(tv, coordinator: coord)
-    }
-
-    private func measure(_ tv: UITextView, coordinator: Coordinator) {
-        guard tv.bounds.width > 1 else { return }
-        let fit = tv.sizeThatFits(CGSize(width: tv.bounds.width, height: .greatestFiniteMagnitude)).height
-        let clamped = min(coordinator.maxHeight, max(56, ceil(fit)))
-        guard abs(clamped - coordinator.lastHeight) >= 1 else { return }
-        coordinator.lastHeight = clamped
-        DispatchQueue.main.async { coordinator.onHeight(clamped) }
-    }
-}
-
-private extension SelectableLogView.Coordinator {
-    func minHeightCheck(_ tv: UITextView, attributed: NSAttributedString) {
+        context.coordinator.cursorColor = cursorColor
         guard !(tv.attributedText ?? NSAttributedString()).isEqual(to: attributed) else { return }
         let maxBefore = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
         let wasNearBottom = tv.contentOffset.y >= maxBefore - 32
@@ -741,6 +752,10 @@ private extension SelectableLogView.Coordinator {
             let maxAfter = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
             tv.setContentOffset(CGPoint(x: 0, y: maxAfter), animated: false)
         }
+    }
+
+    static func dismantleUIView(_ uiView: UITextView, coordinator: Coordinator) {
+        coordinator.stop()
     }
 }
 
