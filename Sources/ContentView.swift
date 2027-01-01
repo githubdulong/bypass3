@@ -110,7 +110,7 @@ struct ContentView: View {
                         footer
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 6)
+                    .padding(.top, 52)
                     .padding(.bottom, 20)
                     .frame(minHeight: geo.size.height, alignment: .top)
                     .background(
@@ -608,22 +608,17 @@ struct ContentView: View {
     private var emptyAppsHint: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: mgr.sandboxReady ? "square.stack.3d.up.fill" : "eye.slash.fill")
+                Image(systemName: "square.stack.3d.up.fill")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(blue)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(mgr.sandboxReady
-                            ? L10n.t("还没有发现侧载应用", "No sideloaded apps found")
-                            : L10n.t("应用列表暂时读不到", "App list not readable yet"))
+                    Text(L10n.t("没有检测到受限应用", "No restricted apps detected"))
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(.primary)
 
-                    Text(mgr.sandboxReady
-                            ? L10n.t("侧载应用后点右侧刷新即可；已解除限制的应用也会列在这里。",
-                                     "After sideloading, tap refresh on the right; unlocked apps will show up here too.")
-                            : L10n.t("读取应用列表受沙盒限制，先点上方「一键解除限制」；完成后会自动扫描并在这里列出。",
-                                     "Reading the app list is blocked by the sandbox. Tap “One-Tap Unlock” above first; apps will be listed here afterwards."))
+                    Text(L10n.t("安装侧载应用后，再点上方「一键解除限制」。解除完成后，这里会列出被解除限制的应用。",
+                                "Install a sideloaded app, then tap “One-Tap Unlock” above. Apps after unlocking will be listed here."))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -631,19 +626,17 @@ struct ContentView: View {
 
                 Spacer(minLength: 0)
 
-                if mgr.sandboxReady {
-                    Button {
-                        mgr.refreshApps()
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(blue)
-                            .frame(width: 28, height: 28)
-                            .background(blue.opacity(0.12), in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(L10n.t("刷新应用列表", "Refresh app list"))
+                Button {
+                    mgr.refreshApps()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(blue)
+                        .frame(width: 28, height: 28)
+                        .background(blue.opacity(0.12), in: Circle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("刷新应用列表", "Refresh app list"))
             }
         }
         .padding(.horizontal, 14)
