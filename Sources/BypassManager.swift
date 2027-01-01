@@ -370,10 +370,16 @@ final class BypassManager: ObservableObject {
 
         if let reason = Self.panicReason(latest.path) {
             appendLog("(panic) " + reason)
-            if reason.lowercased().contains("sandbox") {
+            let lowered = reason.lowercased()
+            if lowered.contains("sandbox") {
                 appendLog(L10n.t(
                     "(panic) 崩溃涉及 sandbox，疑似沙盒扩展操作触发",
                     "(panic) sandbox-related panic, likely triggered by sandbox extension modification"
+                ))
+            } else if lowered.contains("sbflush") || lowered.contains("mbuf") || lowered.contains("socket") {
+                appendLog(L10n.t(
+                    "(panic) 崩溃涉及 socket 缓冲区，疑似内核利用通道触发",
+                    "(panic) socket-buffer panic, likely triggered by the kernel exploit chain"
                 ))
             }
         }
@@ -411,16 +417,35 @@ final class BypassManager: ObservableObject {
         guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
         defer { try? handle.close() }
 
-        guard let data = try? handle.read(upToCount: 4096),
+        guard let data = try? handle.read(upToCount: 16384),
               let text = String(data: data, encoding: .utf8) else { return nil }
 
-        for rawLine in text.split(separator: "\n") {
-            let line = rawLine.trimmingCharacters(in: .whitespaces)
-            if line.hasPrefix("panic(") {
-                return String(line.prefix(160))
+        // iOS 17+ 的 panic-full .ips 是 JSON，panic 原因在 "panicString" 值里
+        guard let headRange = text.range(of: "panic(cpu") else { return nil }
+
+        var head = String(text[headRange.lowerBound...])
+        // JSON 文本里的换行是字面 \n（反斜杠 + n），按它截断 panic 头
+        if let cut = head.range(of: "\\n") {
+            head = String(head[..<cut.lowerBound])
+        }
+        if let cut = head.range(of: "\n") {
+            head = String(head[..<cut.lowerBound])
+        }
+
+        var reason = String(head.prefix(200))
+
+        // panic 头后通常跟着 "\n @文件:行号"，把它补上
+        let window = String(text[headRange.lowerBound...].prefix(600))
+        if let regex = try? NSRegularExpression(pattern: "@[A-Za-z0-9_]+\\.[a-z]+:[0-9]+"),
+           let match = regex.firstMatch(in: window, range: NSRange(window.startIndex..., in: window)),
+           let fileRange = Range(match.range, in: window) {
+            let fileRef = String(window[fileRange])
+            if !reason.contains(fileRef) {
+                reason += " " + fileRef
             }
         }
-        return nil
+
+        return reason
     }
 
     private static func performBypass() -> BypassResult {
