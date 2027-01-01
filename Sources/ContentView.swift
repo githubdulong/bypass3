@@ -64,8 +64,15 @@ struct ContentView: View {
 
     private var termGreen: Color {
         colorScheme == .dark
-            ? Color(red: 0.30, green: 0.86, blue: 0.47)
-            : Color(red: 0.09, green: 0.62, blue: 0.29)
+            ? Color(red: 0.32, green: 0.98, blue: 0.52)
+            : Color(red: 0.05, green: 0.70, blue: 0.33)
+    }
+
+    // 危险操作（一键解除限制）用淡红色，区别于普通操作
+    private var actionRed: Color {
+        colorScheme == .dark
+            ? Color(red: 1.0, green: 0.52, blue: 0.46)
+            : Color(red: 0.82, green: 0.25, blue: 0.20)
     }
 
     private var termRed: Color {
@@ -274,7 +281,7 @@ struct ContentView: View {
                 if mgr.phase == .running {
                     ProgressView()
                         .controlSize(.small)
-                        .tint(blue)
+                        .tint(actionRed)
                 } else {
                     Image(systemName: mgr.phase == .done ? "arrow.triangle.2.circlepath" : "lock.open.fill")
                         .font(.system(size: 15, weight: .semibold))
@@ -283,11 +290,11 @@ struct ContentView: View {
                 Text(mgr.actionTitle)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
             }
-            .foregroundStyle(blue)
+            .foregroundStyle(actionRed)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(
-                blue.opacity(colorScheme == .dark ? 0.20 : 0.12),
+                actionRed.opacity(colorScheme == .dark ? 0.22 : 0.12),
                 in: RoundedRectangle(cornerRadius: 15, style: .continuous)
             )
         }
@@ -441,7 +448,7 @@ struct ContentView: View {
                 text: UIColor(white: 0.92, alpha: 1),
                 secondary: UIColor(white: 0.68, alpha: 1),
                 dim: UIColor(white: 0.45, alpha: 1),
-                green: UIColor(red: 0.30, green: 0.86, blue: 0.47, alpha: 1),
+                green: UIColor(red: 0.32, green: 0.98, blue: 0.52, alpha: 1),
                 amber: UIColor(red: 0.98, green: 0.76, blue: 0.28, alpha: 1),
                 red: UIColor(red: 1.0, green: 0.42, blue: 0.37, alpha: 1)
             )
@@ -449,7 +456,7 @@ struct ContentView: View {
                 text: UIColor(white: 0.10, alpha: 1),
                 secondary: UIColor(white: 0.34, alpha: 1),
                 dim: UIColor(white: 0.55, alpha: 1),
-                green: UIColor(red: 0.08, green: 0.58, blue: 0.26, alpha: 1),
+                green: UIColor(red: 0.05, green: 0.70, blue: 0.33, alpha: 1),
                 amber: UIColor(red: 0.74, green: 0.47, blue: 0.02, alpha: 1),
                 red: UIColor(red: 0.80, green: 0.17, blue: 0.14, alpha: 1)
             )
