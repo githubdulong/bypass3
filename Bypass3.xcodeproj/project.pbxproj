@@ -87,24 +87,34 @@
 		06CC481468651437697752C3 /* krw_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw_bridge.m; sourceTree = "<group>"; };
 		0A9C0B7D295175F3A26F1677 /* privateapi.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = privateapi.h; sourceTree = "<group>"; };
 		0C64D570CAC335596EE05F6A /* RemoteProfileUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteProfileUpdater.swift; sourceTree = "<group>"; };
+		0C6786686816E3C0A098E5B1 /* DyldSharedCache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DyldSharedCache.h; sourceTree = "<group>"; };
 		0DE06C6C53911A576103CE89 /* leak23_h16.hwx */ = {isa = PBXFileReference; path = leak23_h16.hwx; sourceTree = "<group>"; };
+		10A1489E13BA01F1811872C5 /* PatchFinder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PatchFinder.h; sourceTree = "<group>"; };
 		12BBF71C01F4061B95C29C43 /* read_s6_template.hwx */ = {isa = PBXFileReference; path = read_s6_template.hwx; sourceTree = "<group>"; };
 		1579AD58B581D77F328B95F5 /* vnode.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vnode.h; sourceTree = "<group>"; };
+		15E3496681276CD09034844A /* MachOLoadCommand.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MachOLoadCommand.h; sourceTree = "<group>"; };
 		1B4C1A1C6DC2E6F86FC3C528 /* f2leak_tpl_h15.hwx */ = {isa = PBXFileReference; path = f2leak_tpl_h15.hwx; sourceTree = "<group>"; };
 		1B9150C4DAC6CD581FE54355 /* sbx.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = sbx.m; sourceTree = "<group>"; };
+		1EA20A3E8D8F0103FE2FD575 /* fixup-chains.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "fixup-chains.h"; sourceTree = "<group>"; };
+		23AED6345E7E1BC406207E64 /* PatchFinder_arm64.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PatchFinder_arm64.h; sourceTree = "<group>"; };
 		245A01E4C2DA27A9413E8C27 /* persistence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = persistence.m; sourceTree = "<group>"; };
+		24C1813569D867A4B0E7BE8D /* MemoryStream.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MemoryStream.h; sourceTree = "<group>"; };
 		2850140890A763DB952963CD /* f2leak_tpl_h18.hwx */ = {isa = PBXFileReference; path = f2leak_tpl_h18.hwx; sourceTree = "<group>"; };
 		2B2CB82E5A0135D088EB7B7E /* zero_s5_template.hwx */ = {isa = PBXFileReference; path = zero_s5_template.hwx; sourceTree = "<group>"; };
 		2D98790E7D59A16F3FB05818 /* leak23_h18.hwx */ = {isa = PBXFileReference; path = leak23_h18.hwx; sourceTree = "<group>"; };
+		31B0342640E8BF9D8CDE7CF3 /* BufferedStream.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BufferedStream.h; sourceTree = "<group>"; };
+		3714651F9874454B0AAA0AC7 /* Base64.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Base64.h; sourceTree = "<group>"; };
 		3A31598F8F0A6ACF8E69D0D1 /* Bypass3App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bypass3App.swift; sourceTree = "<group>"; };
 		3B73A3E32F6F5F961E2C6C55 /* utils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = utils.h; sourceTree = "<group>"; };
 		3C28B6A295865A66CD40DC92 /* xpaci.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = xpaci.h; sourceTree = "<group>"; };
 		3E62AF043233BD47367AA850 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		40509D949B6EAACDCD4232CE /* persistence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = persistence.h; sourceTree = "<group>"; };
+		41C0E934C6EA4D7AD71845AB /* Entitlements.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Entitlements.h; sourceTree = "<group>"; };
 		42AE2A592E9B1CEBCF232132 /* sbx.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = sbx.h; sourceTree = "<group>"; };
 		435C86BF52570622FEB3A77F /* vm.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vm.h; sourceTree = "<group>"; };
 		45A389FA9510E56DA3C81F55 /* Bypass3-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Bypass3-Bridging-Header.h"; sourceTree = "<group>"; };
 		471A521D900384020F7DB6B4 /* read_s9_template.hwx */ = {isa = PBXFileReference; path = read_s9_template.hwx; sourceTree = "<group>"; };
+		49E269E0D2E8652428D3FA99 /* CodeDirectory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CodeDirectory.h; sourceTree = "<group>"; };
 		4BD47221BB57F220A347B0A5 /* BypassManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BypassManager.swift; sourceTree = "<group>"; };
 		4CD2FEAEE4F61357F4A49E6F /* exc.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = exc.h; sourceTree = "<group>"; };
 		50FC0F826D90C729A8F0E37C /* krw_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw_bridge.h; sourceTree = "<group>"; };
@@ -125,17 +135,23 @@
 		72C213C9A73DA02C8559F856 /* Bypass3.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Bypass3.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		752BE56EF792B0D1E0112EA8 /* compat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = compat.h; sourceTree = "<group>"; };
 		8026F8582F447D63CB51FCFB /* write_max_template.hwx */ = {isa = PBXFileReference; path = write_max_template.hwx; sourceTree = "<group>"; };
+		81EC8F4AFB92314CDF35B63D /* CSBlob.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CSBlob.h; sourceTree = "<group>"; };
 		824B5EFDBB376E9769005F2B /* apfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = apfs.m; sourceTree = "<group>"; };
 		833D821425576E312F1D3348 /* leak23_h13.hwx */ = {isa = PBXFileReference; path = leak23_h13.hwx; sourceTree = "<group>"; };
+		8686DAEFAD2095BE25C2B4BE /* IconServices.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IconServices.h; sourceTree = "<group>"; };
 		8BF779D606F8071DF236D1DE /* RemoteCall.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RemoteCall.h; sourceTree = "<group>"; };
 		9181898F7607839607EE84B0 /* zero_s10_template.hwx */ = {isa = PBXFileReference; path = zero_s10_template.hwx; sourceTree = "<group>"; };
 		93F239B1F3B1426956DDDEEA /* findcachedataoff.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = findcachedataoff.m; sourceTree = "<group>"; };
 		9532AB71E63766AADCF49828 /* decrypt.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = decrypt.m; sourceTree = "<group>"; };
+		98D73FCEB5CF7F9E918B7FD5 /* CachePatching.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CachePatching.h; sourceTree = "<group>"; };
 		9E17BEEED5BCCF4C75512616 /* leak23.hwx */ = {isa = PBXFileReference; path = leak23.hwx; sourceTree = "<group>"; };
 		A0FA675E1653D9328893DBCC /* read_template.hwx */ = {isa = PBXFileReference; path = read_template.hwx; sourceTree = "<group>"; };
 		AF090849FDA71D617597E824 /* libxpf.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libxpf.dylib; path = lib/libxpf.dylib; sourceTree = "<group>"; };
+		AFF5DA27CFE560462D6FFCF5 /* Util.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Util.h; sourceTree = "<group>"; };
+		B094E72C54953DE753EAB44C /* Fat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Fat.h; sourceTree = "<group>"; };
 		B14370186E66F6157977214B /* read_h12_template.hwx */ = {isa = PBXFileReference; path = read_h12_template.hwx; sourceTree = "<group>"; };
 		B1C86D92CB59E88E9F631696 /* offsets.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = offsets.h; sourceTree = "<group>"; };
+		B4D7256C9DE8FFDD4CCE8213 /* MachOByteOrder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MachOByteOrder.h; sourceTree = "<group>"; };
 		B8E4EC9DED7242683C721785 /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = offsets.m; sourceTree = "<group>"; };
 		BAACC909C877246DC43A3799 /* libgrabkernel2.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libgrabkernel2.dylib; path = lib/libgrabkernel2.dylib; sourceTree = "<group>"; };
 		BE33CD6D5DB75B39C20B91C4 /* zero_s9_template.hwx */ = {isa = PBXFileReference; path = zero_s9_template.hwx; sourceTree = "<group>"; };
@@ -143,14 +159,18 @@
 		C4CF1E32CE55E292352452C5 /* zero_h12_template.hwx */ = {isa = PBXFileReference; path = zero_h12_template.hwx; sourceTree = "<group>"; };
 		C51C79108A1B3943C5FD1748 /* thread.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = thread.h; sourceTree = "<group>"; };
 		C58E7A8CA1589BD69FAAA61E /* leak23_h15.hwx */ = {isa = PBXFileReference; path = leak23_h15.hwx; sourceTree = "<group>"; };
+		CBCD4BAF1ED336C96BEA1FB6 /* MachO.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MachO.h; sourceTree = "<group>"; };
+		D230CD0E7EE8D8DD74FFBFE0 /* Host.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Host.h; sourceTree = "<group>"; };
 		D49EA354114DC7B2E5B57BCD /* offsets_profile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = offsets_profile.m; sourceTree = "<group>"; };
 		D82C0FE11DF7EDE8D7208972 /* vfs.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vfs.h; sourceTree = "<group>"; };
 		DAE6DCF8EE2A9C53E3BB1970 /* read_s4_template.hwx */ = {isa = PBXFileReference; path = read_s4_template.hwx; sourceTree = "<group>"; };
 		DB3204298851767D577921EE /* pac.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = pac.h; sourceTree = "<group>"; };
 		DC7D20D133C7AE337CF5C795 /* offsets_pubkey.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = offsets_pubkey.h; sourceTree = "<group>"; };
 		DDB9BE1506D04389254587E6 /* zero_h18_template.hwx */ = {isa = PBXFileReference; path = zero_h18_template.hwx; sourceTree = "<group>"; };
+		DEDA1CD40D7201F191D2201B /* DER.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DER.h; sourceTree = "<group>"; };
 		E3C3FC043476E4DBA1E064E8 /* zero_template.hwx */ = {isa = PBXFileReference; path = zero_template.hwx; sourceTree = "<group>"; };
 		E839B5CC906C468C1DC98853 /* f2leak_tpl_h13.hwx */ = {isa = PBXFileReference; path = f2leak_tpl_h13.hwx; sourceTree = "<group>"; };
+		E8E138B7E66D7817AEF32A77 /* FileStream.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FileStream.h; sourceTree = "<group>"; };
 		ED2D6E1245FFE595488F6A94 /* libkrw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = libkrw.m; sourceTree = "<group>"; };
 		EE2FB7F81F225DC59EC03D90 /* f2leak_tpl_h14.hwx */ = {isa = PBXFileReference; path = f2leak_tpl_h14.hwx; sourceTree = "<group>"; };
 		EED2B503F955D452824ADD25 /* vnode.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = vnode.m; sourceTree = "<group>"; };
@@ -158,7 +178,9 @@
 		EF51C03AF2EFFA027219DDDC /* xpf.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = xpf.h; sourceTree = "<group>"; };
 		F3F9D3F94F113F0E0C17B204 /* write_exact6_template.hwx */ = {isa = PBXFileReference; path = write_exact6_template.hwx; sourceTree = "<group>"; };
 		FAB26EB4A8467B4FE81A1B77 /* utils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = utils.m; sourceTree = "<group>"; };
+		FAF690F4F0C5F1C95AE0CCDB /* dyld_cache_format.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = dyld_cache_format.h; sourceTree = "<group>"; };
 		FC1EFF7EA108C654CAC6633C /* read_s10_template.hwx */ = {isa = PBXFileReference; path = read_s10_template.hwx; sourceTree = "<group>"; };
+		FCFCA3DA5E21E856658A95A0 /* arm64.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = arm64.h; sourceTree = "<group>"; };
 		FD4D2D31F50A11DFF3751265 /* zero_s4_template.hwx */ = {isa = PBXFileReference; path = zero_s4_template.hwx; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -178,16 +200,31 @@
 		0C1A2F488E476773C0985364 /* KExploit */ = {
 			isa = PBXGroup;
 			children = (
+				FCFCA3DA5E21E856658A95A0 /* arm64.h */,
+				3714651F9874454B0AAA0AC7 /* Base64.h */,
+				31B0342640E8BF9D8CDE7CF3 /* BufferedStream.h */,
+				98D73FCEB5CF7F9E918B7FD5 /* CachePatching.h */,
+				49E269E0D2E8652428D3FA99 /* CodeDirectory.h */,
 				752BE56EF792B0D1E0112EA8 /* compat.h */,
+				81EC8F4AFB92314CDF35B63D /* CSBlob.h */,
 				5711BCF985A2BF6ED9807C99 /* decrypt.h */,
 				9532AB71E63766AADCF49828 /* decrypt.m */,
+				DEDA1CD40D7201F191D2201B /* DER.h */,
+				FAF690F4F0C5F1C95AE0CCDB /* dyld_cache_format.h */,
+				0C6786686816E3C0A098E5B1 /* DyldSharedCache.h */,
+				41C0E934C6EA4D7AD71845AB /* Entitlements.h */,
 				E839B5CC906C468C1DC98853 /* f2leak_tpl_h13.hwx */,
 				EE2FB7F81F225DC59EC03D90 /* f2leak_tpl_h14.hwx */,
 				1B4C1A1C6DC2E6F86FC3C528 /* f2leak_tpl_h15.hwx */,
 				60578897BAB5EE2CF9AF585C /* f2leak_tpl_h16.hwx */,
 				2850140890A763DB952963CD /* f2leak_tpl_h18.hwx */,
 				5F0F3B5B1B1DF74DD0E7F0F3 /* f2leak_tpl.hwx */,
+				B094E72C54953DE753EAB44C /* Fat.h */,
 				04F9D012CBE82E034DADF578 /* fileport.h */,
+				E8E138B7E66D7817AEF32A77 /* FileStream.h */,
+				1EA20A3E8D8F0103FE2FD575 /* fixup-chains.h */,
+				D230CD0E7EE8D8DD74FFBFE0 /* Host.h */,
+				8686DAEFAD2095BE25C2B4BE /* IconServices.h */,
 				50FC0F826D90C729A8F0E37C /* krw_bridge.h */,
 				06CC481468651437697752C3 /* krw_bridge.m */,
 				833D821425576E312F1D3348 /* leak23_h13.hwx */,
@@ -199,14 +236,21 @@
 				0361DE341011E50A2818FF6C /* libgrabkernel2.h */,
 				6596216A526ABB8EA12DC5D5 /* libkrw.h */,
 				ED2D6E1245FFE595488F6A94 /* libkrw.m */,
+				CBCD4BAF1ED336C96BEA1FB6 /* MachO.h */,
+				B4D7256C9DE8FFDD4CCE8213 /* MachOByteOrder.h */,
+				15E3496681276CD09034844A /* MachOLoadCommand.h */,
+				24C1813569D867A4B0E7BE8D /* MemoryStream.h */,
 				5C3A2EC71A16C664492EE66F /* offsets_profile.h */,
 				D49EA354114DC7B2E5B57BCD /* offsets_profile.m */,
 				DC7D20D133C7AE337CF5C795 /* offsets_pubkey.h */,
 				B1C86D92CB59E88E9F631696 /* offsets.h */,
 				B8E4EC9DED7242683C721785 /* offsets.m */,
+				23AED6345E7E1BC406207E64 /* PatchFinder_arm64.h */,
+				10A1489E13BA01F1811872C5 /* PatchFinder.h */,
 				40509D949B6EAACDCD4232CE /* persistence.h */,
 				245A01E4C2DA27A9413E8C27 /* persistence.m */,
 				0C64D570CAC335596EE05F6A /* RemoteProfileUpdater.swift */,
+				AFF5DA27CFE560462D6FFCF5 /* Util.h */,
 				3B73A3E32F6F5F961E2C6C55 /* utils.h */,
 				FAB26EB4A8467B4FE81A1B77 /* utils.m */,
 				EF51C03AF2EFFA027219DDDC /* xpf.h */,
@@ -534,6 +578,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/lib",
+				);
 				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -635,6 +683,10 @@
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/lib",
 				);
 				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (

@@ -40,6 +40,9 @@ targets:
           - "$(SRCROOT)/Sources/KExploit"
           - "$(SRCROOT)/Sources/KExploit/pe"
           - "$(SRCROOT)/Sources/KExploit/TaskRop"
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/lib"
         OTHER_LDFLAGS:
           - "$(inherited)"
           - "-framework"
