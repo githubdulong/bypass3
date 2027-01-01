@@ -52,7 +52,7 @@ struct ContentView: View {
 
             GeometryReader { geo in
                 ScrollView {
-                    VStack(spacing: 14) {
+                    VStack(spacing: 16) {
                         header
                         statusCard
                         actionButton
@@ -64,11 +64,15 @@ struct ContentView: View {
                         consoleCard
                             .frame(minHeight: 160, maxHeight: .infinity)
 
+                        if mgr.phase == .done {
+                            rebootHint
+                        }
+
                         footer
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 30)
-                    .padding(.bottom, 12)
+                    .padding(.top, 52)
+                    .padding(.bottom, 20)
                     .frame(minHeight: geo.size.height)
                 }
             }
@@ -95,7 +99,7 @@ struct ContentView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                Text(L10n.t("解除免费 ID 侧载 3 个应用限制", "Remove the 3-app sideload limit"))
+                Text(L10n.t("解除免费 Apple ID 侧载 3 个 App 的限制", "Remove the 3-app sideload limit for free Apple IDs"))
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -106,7 +110,8 @@ struct ContentView: View {
 
             statusPill
         }
-        .padding(.top, 4)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
     }
 
     private var statusPill: some View {
@@ -462,6 +467,37 @@ struct ContentView: View {
             return green
         }
         return Color.primary.opacity(0.70)
+    }
+
+    private var rebootHint: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "arrow.clockwise.circle.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(orange)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("建议重启一次设备", "Restart your device once"))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.primary)
+
+                Text(L10n.t("重启后修改才会稳定生效，否则系统重新校验时可能把 3 个 App 的侧载限制写回来。",
+                            "The change sticks properly after a restart; otherwise the system may write the 3-app sideload limit back during re-validation."))
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(orange.opacity(0.22), lineWidth: 1)
+        )
+        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     private var footer: some View {

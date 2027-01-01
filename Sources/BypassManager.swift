@@ -108,7 +108,7 @@ final class BypassManager: ObservableObject {
                     self.appendLog(L10n.t("(sys) 签名配置就绪（Ed25519 验签通过）", "(sys) signature profile verified (Ed25519)"))
                     self.phase = .ready
                     self.statusTitle = L10n.t("准备就绪", "Ready")
-                    self.statusDetail = L10n.t("点击下方按钮，解除免费 ID 侧载 3 个应用限制。", "Tap the button below to remove the 3-app sideload limit.")
+                    self.statusDetail = L10n.t("点击下方按钮，解除免费 Apple ID 侧载 3 个 App 的限制。", "Tap the button below to remove the 3-app sideload limit for free Apple IDs.")
 
                     DispatchQueue.global(qos: .utility).async {
                         let scanned = Self.scanApps()
@@ -206,11 +206,11 @@ final class BypassManager: ObservableObject {
                 } else if result.processed == 0 {
                     self.phase = .done
                     self.statusTitle = L10n.t("无需重复处理", "Already Clean")
-                    self.statusDetail = L10n.t("当前 \(result.found) 个应用均已解除免费 ID 侧载 3 个应用限制。", "All \(result.found) app(s) already have the 3-app limit removed.")
+                    self.statusDetail = L10n.t("当前 \(result.found) 个 App 均已解除免费 Apple ID 侧载 3 个 App 的限制。", "All \(result.found) app(s) already have the 3-app limit removed.")
                 } else {
                     self.phase = .done
                     self.statusTitle = L10n.t("解除完成", "Limit Removed")
-                    self.statusDetail = L10n.t("已解除 \(result.processed) 个应用的免费 ID 侧载 3 个应用限制。", "Removed the 3-app sideload limit from \(result.processed) app(s).")
+                    self.statusDetail = L10n.t("已解除 \(result.processed) 个 App 的免费 Apple ID 侧载 3 个 App 的限制。", "Removed the 3-app sideload limit from \(result.processed) app(s).")
                 }
             }
         }
