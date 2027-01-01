@@ -47,4 +47,4 @@ xcodegen generate
 
 ## 许可证
 
-内核利用与模板部分沿用原 lara / Terminus 项目，相关许可证与声明见 `Sources/KExploit/`。
+内核利用与模板部分沿用 Terminus 项目（GPL-3.0），相关许可证与声明见 `Sources/KExploit/`。
