@@ -88,6 +88,8 @@ struct ContentView: View {
 
                         if !mgr.apps.isEmpty {
                             appSection
+                        } else if mgr.phase != .done {
+                            emptyAppsHint
                         }
 
                         consoleCard
@@ -101,7 +103,7 @@ struct ContentView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 52)
                     .padding(.bottom, 20)
-                    .frame(minHeight: geo.size.height)
+                    .frame(minHeight: geo.size.height, alignment: .top)
                 }
             }
         }
@@ -546,6 +548,38 @@ struct ContentView: View {
             return .meta
         }
         return .normal
+    }
+
+    private var emptyAppsHint: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "square.stack.3d.up.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(blue)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.t("还没有检测到受限应用", "No restricted apps yet"))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.primary)
+
+                    Text(L10n.t("先侧载任意应用，再点上方「一键解除限制」。解除完成后，这里会列出被解除限制的应用。",
+                                "Sideload any app, then tap “One-Tap Unlock” above. Apps after unlocking will be listed here."))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(blue.opacity(0.18), lineWidth: 1)
+        )
     }
 
     private var rebootHint: some View {
