@@ -4,7 +4,7 @@
   <img src="assets/icon.png" width="128" alt="Unlimit3" />
 </p>
 
-<p align="center">[简体中文](README.md) · [English](README.en.md)</p>
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a></p>
 
 独立 iOS App：解除免费 ID 侧载的 3 个应用限制。
 
