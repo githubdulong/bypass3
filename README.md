@@ -1,5 +1,11 @@
 # Unlimit3
 
+<p align="center">
+  <img src="assets/icon.png" width="128" alt="Unlimit3" />
+</p>
+
+[简体中文](README.md) · [English](README.en.md)
+
 独立 iOS App：解除免费 ID 侧载的 3 个应用限制。
 
 ## 功能
@@ -11,6 +17,8 @@
 - 处理完成后恢复读取权限，可在同一进程内重复执行，无需重启设备
 - 只保留解除限制必需的界面与运行日志
 - 图标与界面自动适配亮暗模式，主页内置实时运行日志
+- 界面与日志双语（跟随系统语言，中文/英文）
+- 自动检测内核崩溃（panic）日志并显示主因与归因
 
 ## 使用
 
@@ -23,7 +31,7 @@
 - 签名偏移配置（Ed25519 校验，启动时读取或下载缓存）
 - `libxpf.dylib`、`libgrabkernel2.dylib`
 - 内核利用模板 `f2leak_tpl*.hwx`、`leak23*.hwx`、`terminus_templates/*.hwx`
-- 原 lara 项目中的 `krw_bridge`、`libkrw`、`offsets`、`pe/vfs`、`TaskRop` 等内核利用模块
+- 内核利用模块 `krw_bridge`、`libkrw`、`offsets`、`pe/vfs`、`TaskRop` 等
 
 ## 引用的漏洞与上游项目
 
