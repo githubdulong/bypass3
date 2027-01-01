@@ -90,7 +90,6 @@ struct ContentView: View {
                         }
 
                         consoleCard
-                            .frame(minHeight: 160, maxHeight: .infinity)
 
                         if mgr.phase == .done {
                             rebootHint
@@ -418,8 +417,8 @@ struct ContentView: View {
                 .fill(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.07))
                 .frame(height: 1)
 
-            SelectableLogView(attributed: attributedLog, autoScroll: mgr.isBusy)
-                .frame(minHeight: 150, maxHeight: .infinity)
+            SelectableLogView(attributed: attributedLog)
+                .frame(height: 240)
 
             HStack(spacing: 5) {
                 Text("$")
@@ -641,7 +640,6 @@ struct LogPalette {
 /// 可自由选取段落的日志视图（UITextView 包一层）：支持拖拽选取、跨行复制、长按调系统菜单。
 struct SelectableLogView: UIViewRepresentable {
     let attributed: NSAttributedString
-    let autoScroll: Bool
 
     func makeUIView(context: Context) -> UITextView {
         let tv = UITextView()
@@ -668,7 +666,7 @@ struct SelectableLogView: UIViewRepresentable {
 
         tv.attributedText = attributed
 
-        if autoScroll || wasNearBottom {
+        if wasNearBottom {
             tv.layoutIfNeeded()
             let maxAfter = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
             tv.setContentOffset(CGPoint(x: 0, y: maxAfter), animated: false)
