@@ -660,14 +660,15 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 5) {
-            Text(L10n.t("侧载新应用后，点一次解除限制即可。", "After sideloading a new app, tap once to remove the restriction."))
-                .font(.system(size: 12, weight: .medium))
+            Text(L10n.t("基于 lara · lara-f2 · ios-offsets-db 构建",
+                        "Built on lara · lara-f2 · ios-offsets-db"))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
                 HStack(spacing: 4) {
-                    Text("Unlimit3 \(appVersion)")
+                    Text("Unlimit3 \(appVersion) · GitHub")
                         .font(.system(size: 10, weight: .medium, design: .monospaced))
                     Image(systemName: "arrow.up.right.square")
                         .font(.system(size: 9, weight: .semibold))
