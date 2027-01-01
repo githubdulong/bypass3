@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var showRebootConfirm = false
     @State private var scrollOffset: CGFloat = 0
+    @State private var scrollBase: CGFloat?
 
     private var blue: Color { Color(uiColor: .systemBlue) }
     private var indigo: Color { Color(uiColor: .systemIndigo) }
@@ -124,7 +125,8 @@ struct ContentView: View {
                 }
                 .coordinateSpace(name: "pageScroll")
                 .onPreferenceChange(ScrollOffsetKey.self) { value in
-                    scrollOffset = value
+                    if scrollBase == nil { scrollBase = value }
+                    scrollOffset = value - (scrollBase ?? value)
                 }
                 .overlay(alignment: .top) {
                     compactBar
@@ -151,22 +153,24 @@ struct ContentView: View {
     /// iOS 风格内联标题栏：滚过大标题后从透明渐显，材质底延伸进状态栏
     private var compactBar: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Image(colorScheme == .dark ? "BrandMarkDark" : "BrandMarkLight")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 26, height: 26)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-
+            ZStack {
                 Text("Unlimit3")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
 
-                Spacer(minLength: 6)
+                HStack(spacing: 8) {
+                    Image(colorScheme == .dark ? "BrandMarkDark" : "BrandMarkLight")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 26, height: 26)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
 
-                statusPill
+                    Spacer(minLength: 6)
+
+                    statusPill
+                }
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 16)
             .frame(height: 44)
 
             Rectangle()
