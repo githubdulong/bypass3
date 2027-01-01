@@ -25,7 +25,7 @@ struct ContentView: View {
     private var statusIcon: String {
         switch mgr.phase {
         case .preparing: return "gearshape.2.fill"
-        case .ready: return "lock.open.fill"
+        case .ready: return "lock.fill"
         case .running: return "bolt.fill"
         case .done: return "checkmark.seal.fill"
         case .failed: return "exclamationmark.triangle.fill"
@@ -90,13 +90,13 @@ struct ContentView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("Unlimit3")
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .font(.system(size: 26, weight: .heavy, design: .rounded))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
                 Text(L10n.t("解除免费 ID 侧载 3 个应用限制", "Remove the 3-app sideload limit"))
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.68)
@@ -111,9 +111,7 @@ struct ContentView: View {
 
     private var statusPill: some View {
         HStack(spacing: 5) {
-            Circle()
-                .fill(statusTint)
-                .frame(width: 6, height: 6)
+            BlinkingDot(tint: statusTint)
 
             Text(statusPillText)
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
@@ -140,22 +138,25 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 13) {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
+                    if mgr.phase == .done {
+                        PulseHalo(tint: statusTint)
+                    }
                     Circle()
                         .fill(statusTint.opacity(0.13))
 
                     Image(systemName: statusIcon)
-                        .font(.system(size: 19, weight: .bold))
+                        .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(statusTint)
                 }
-                .frame(width: 46, height: 46)
+                .frame(width: 44, height: 44)
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(mgr.statusTitle)
-                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(.primary)
 
                     Text(mgr.statusDetail)
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -206,7 +207,7 @@ struct ContentView: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                 Text(label)
                     .font(.system(size: 10))
@@ -234,18 +235,18 @@ struct ContentView: View {
                         .tint(blue)
                 } else {
                     Image(systemName: mgr.phase == .done ? "arrow.triangle.2.circlepath" : "lock.open.fill")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                 }
 
                 Text(mgr.actionTitle)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
             }
             .foregroundStyle(blue)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
+            .padding(.vertical, 13)
             .background(
                 blue.opacity(colorScheme == .dark ? 0.20 : 0.12),
-                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                in: RoundedRectangle(cornerRadius: 15, style: .continuous)
             )
         }
         .buttonStyle(.plain)
@@ -390,8 +391,18 @@ struct ContentView: View {
                                         .foregroundStyle(logColor(for: line))
                                         .fixedSize(horizontal: false, vertical: true)
                                         .textSelection(.enabled)
+                                    if index == logLines.count - 1 && mgr.isBusy {
+                                        BlinkingCaret(tint: logColor(for: line))
+                                    }
                                 }
                                 .id(index)
+                            }
+                            if mgr.isBusy {
+                                HStack(alignment: .top, spacing: 5) {
+                                    Text("›")
+                                        .foregroundStyle(.tertiary)
+                                    BlinkingCaret(tint: .secondary)
+                                }
                             }
                         }
                     }
@@ -449,10 +460,70 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.9")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .foregroundStyle(.tertiary)
+            Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
+                HStack(spacing: 4) {
+                    Text("Unlimit3 \(appVersion)")
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    Image(systemName: "arrow.up.right.square")
+                        .font(.system(size: 9, weight: .semibold))
+                }
+                .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.top, 2)
+    }
+
+    private var appVersion: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return build.isEmpty ? short : "\(short) (\(build))"
+    }
+}
+
+// MARK: - 动态效果组件
+
+/// 闪烁的状态圆点：呼吸式明暗切换。
+struct BlinkingDot: View {
+    let tint: Color
+    @State private var dim = false
+
+    var body: some View {
+        Circle()
+            .fill(tint)
+            .frame(width: 6, height: 6)
+            .opacity(dim ? 0.30 : 1.0)
+            .animation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true), value: dim)
+            .onAppear { dim = true }
+    }
+}
+
+/// 完成状态的外圈脉冲光晕。
+struct PulseHalo: View {
+    let tint: Color
+    @State private var expand = false
+
+    var body: some View {
+        Circle()
+            .stroke(tint.opacity(0.42), lineWidth: 2)
+            .scaleEffect(expand ? 1.55 : 0.92)
+            .opacity(expand ? 0 : 0.9)
+            .animation(.easeOut(duration: 1.6).repeatForever(autoreverses: false), value: expand)
+            .onAppear { expand = true }
+    }
+}
+
+/// 日志末尾的闪烁光标。
+struct BlinkingCaret: View {
+    let tint: Color
+    @State private var on = true
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+            .fill(tint)
+            .frame(width: 6, height: 12)
+            .opacity(on ? 1.0 : 0.15)
+            .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: on)
+            .onAppear { on = false }
     }
 }
