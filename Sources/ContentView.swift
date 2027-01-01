@@ -95,7 +95,7 @@ struct ContentView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                Text("解除免费 ID 侧载 3 个应用限制")
+                Text(L10n.t("解除免费 ID 侧载 3 个应用限制", "Remove the 3-app sideload limit"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -128,11 +128,11 @@ struct ContentView: View {
 
     private var statusPillText: String {
         switch mgr.phase {
-        case .preparing: return "准备中"
-        case .ready: return "已就绪"
-        case .running: return "运行中"
-        case .done: return "已完成"
-        case .failed: return "需重试"
+        case .preparing: return L10n.t("准备中", "Preparing")
+        case .ready: return L10n.t("已就绪", "Ready")
+        case .running: return L10n.t("运行中", "Running")
+        case .done: return L10n.t("已完成", "Done")
+        case .failed: return L10n.t("需重试", "Retry")
         }
     }
 
@@ -173,20 +173,20 @@ struct ContentView: View {
                     statTile(
                         icon: "shippingbox.fill",
                         value: "\(mgr.apps.count)",
-                        label: "侧载应用",
+                        label: L10n.t("侧载应用", "Apps"),
                         tint: blue
                     )
                     statTile(
                         icon: "checkmark.seal.fill",
                         value: "\(bypassedCount)",
-                        label: "已解除",
+                        label: L10n.t("已解除", "Removed"),
                         tint: green
                     )
                     if pendingCount > 0 {
                         statTile(
                             icon: "clock.fill",
                             value: "\(pendingCount)",
-                            label: "待处理",
+                            label: L10n.t("待处理", "Pending"),
                             tint: orange
                         )
                     }
@@ -256,13 +256,13 @@ struct ContentView: View {
     private var appSection: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack {
-                Label("侧载应用", systemImage: "square.stack.3d.up.fill")
+                Label(L10n.t("侧载应用", "Sideloaded Apps"), systemImage: "square.stack.3d.up.fill")
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
 
                 Spacer()
 
-                Text("已解除 \(bypassedCount)/\(mgr.apps.count)")
+                Text(L10n.t("已解除 \(bypassedCount)/\(mgr.apps.count)", "\(bypassedCount)/\(mgr.apps.count) removed"))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(green)
                     .padding(.horizontal, 8)
@@ -326,7 +326,7 @@ struct ContentView: View {
                 }
                 .frame(width: 28, height: 28)
             } else {
-                Text("待处理")
+                Text(L10n.t("待处理", "Pending"))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(orange)
                     .padding(.horizontal, 8)
@@ -341,11 +341,11 @@ struct ContentView: View {
     private var consoleCard: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                Text("运行日志")
+                Text(L10n.t("运行日志", "Console"))
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
 
-                Text("\(logLines.count) 行")
+                Text(L10n.t("\(logLines.count) 行", "\(logLines.count) lines"))
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.tertiary)
 
@@ -356,7 +356,7 @@ struct ContentView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "doc.on.doc")
-                        Text("复制")
+                        Text(L10n.t("复制", "Copy"))
                     }
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
@@ -376,7 +376,7 @@ struct ContentView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 4) {
                         if logLines.isEmpty {
-                            Text("等待运行日志…")
+                            Text(L10n.t("等待运行日志…", "Waiting for logs…"))
                                 .font(.system(size: 11, design: .monospaced))
                                 .foregroundStyle(.tertiary)
                                 .padding(.vertical, 8)
@@ -427,17 +427,26 @@ struct ContentView: View {
         if line.hasPrefix("(ds)") {
             return indigo
         }
+        if line.hasPrefix("(sys)") {
+            return Color(uiColor: .systemTeal)
+        }
+        if line.hasPrefix("(scan)") {
+            return Color(uiColor: .systemPurple)
+        }
+        if line.hasPrefix("(bypass)") {
+            return green
+        }
         return Color.primary.opacity(0.70)
     }
 
     private var footer: some View {
         VStack(spacing: 5) {
-            Text("每次侧载新应用后，再点一次即可。")
+            Text(L10n.t("每次侧载新应用后，再点一次即可。", "After sideloading a new app, tap once more."))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.6")
+            Text("Unlimit3 1.0.7")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
         }
