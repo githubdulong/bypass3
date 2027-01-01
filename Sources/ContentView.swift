@@ -50,7 +50,7 @@ struct ContentView: View {
         ZStack {
             Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
 
-            ScrollView {
+            GeometryReader { _ in
                 VStack(spacing: 14) {
                     header
                     statusCard
@@ -61,11 +61,13 @@ struct ContentView: View {
                     }
 
                     consoleCard
+                        .frame(maxHeight: .infinity)
+
                     footer
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 30)
-                .padding(.bottom, 24)
+                .padding(.bottom, 12)
             }
         }
         .onAppear { mgr.bootstrap() }
@@ -118,6 +120,7 @@ struct ContentView: View {
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
         .background(statusTint.opacity(0.12), in: Capsule())
+        .padding(.trailing, 2)
     }
 
     private var statusPillText: String {
@@ -151,6 +154,7 @@ struct ContentView: View {
                     Text(mgr.statusDetail)
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -391,7 +395,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
                 }
-                .frame(height: 200)
+                .frame(minHeight: 140, maxHeight: .infinity)
                 .onChange(of: logLines.count) { _ in
                     guard let last = logLines.indices.last else { return }
                     withAnimation(.easeOut(duration: 0.15)) {
@@ -430,7 +434,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.4")
+            Text("Unlimit3 1.0.5")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
         }
