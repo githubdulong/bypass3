@@ -111,6 +111,13 @@ final class BypassManager: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
 
+            offsets_init()
+            init_offsets()
+            if !lara_profile_ready() {
+                self.fail("签名配置不可用，请联网后重试。")
+                return
+            }
+
             if !ds_is_ready() {
                 let result = ds_run()
                 if result != 0 || !ds_is_ready() {
