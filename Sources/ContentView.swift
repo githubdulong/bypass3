@@ -664,7 +664,7 @@ struct ContentView: View {
                 .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
                 .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.9 : 0.82))
 
-            Text("Powered by lara · lara-f2 · ios-offsets-db")
+            Text(L10n.t("内核利用基于 Terminus (GPL-3.0)", "Kernel exploit based on Terminus (GPL-3.0)"))
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
 
