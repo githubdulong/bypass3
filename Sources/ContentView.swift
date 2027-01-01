@@ -5,8 +5,6 @@ struct ContentView: View {
     @ObservedObject private var mgr = BypassManager.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var showRebootConfirm = false
-    @State private var scrollOffset: CGFloat = 0
-    @State private var scrollBase: CGFloat?
 
     private var blue: Color { Color(uiColor: .systemBlue) }
     private var indigo: Color { Color(uiColor: .systemIndigo) }
@@ -84,56 +82,42 @@ struct ContentView: View {
     }
 
     var body: some View {
-        ZStack {
-            Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+        NavigationStack {
+            ZStack {
+                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
 
-            GeometryReader { geo in
-                ScrollView {
-                    VStack(spacing: 16) {
-                        header
-                            .opacity(largeHeaderOpacity)
+                GeometryReader { geo in
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            header
 
-                        statusCard
-                        actionButton
+                            statusCard
+                            actionButton
 
-                        if !mgr.apps.isEmpty {
-                            appSection
-                        } else if mgr.phase != .done {
-                            emptyAppsHint
+                            if !mgr.apps.isEmpty {
+                                appSection
+                            } else if mgr.phase != .done {
+                                emptyAppsHint
+                            }
+
+                            consoleCard
+
+                            if mgr.phase == .done {
+                                rebootHint
+                            }
+
+                            footer
                         }
-
-                        consoleCard
-
-                        if mgr.phase == .done {
-                            rebootHint
-                        }
-
-                        footer
+                        .padding(.horizontal, 16)
+                        .padding(.top, 2)
+                        .padding(.bottom, 20)
+                        .frame(minHeight: geo.size.height, alignment: .top)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 52)
-                    .padding(.bottom, 20)
-                    .frame(minHeight: geo.size.height, alignment: .top)
-                    .background(
-                        GeometryReader { inner in
-                            Color.clear.preference(
-                                key: ScrollOffsetKey.self,
-                                value: inner.frame(in: .named("pageScroll")).minY
-                            )
-                        }
-                    )
-                }
-                .coordinateSpace(name: "pageScroll")
-                .onPreferenceChange(ScrollOffsetKey.self) { value in
-                    if scrollBase == nil { scrollBase = value }
-                    scrollOffset = value - (scrollBase ?? value)
-                }
-                .overlay(alignment: .top) {
-                    compactBar
-                        .opacity(compactBarProgress)
-                        .allowsHitTesting(compactBarProgress > 0.05)
+                    .modifier(ScrollEdgeFade())
                 }
             }
+            .navigationTitle("Unlimit3")
+            .navigationBarTitleDisplayMode(.large)
         }
         .onAppear { mgr.bootstrap() }
         .alert(L10n.t("重启设备？", "Restart Device?"), isPresented: $showRebootConfirm) {
@@ -145,39 +129,15 @@ struct ContentView: View {
         }
     }
 
-    /// 向下滚动的距离（内容往上走为正值）
-    private var pullUp: CGFloat { max(0, -scrollOffset) }
-    private var compactBarProgress: CGFloat { min(max((pullUp - 20) / 24, 0), 1) }
-    private var largeHeaderOpacity: CGFloat { 1 - min(max((pullUp - 6) / 28, 0), 1) }
-
-    /// iOS 风格内联标题栏：滚过大标题后从透明渐显，材质底延伸进状态栏
-    private var compactBar: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Text("Unlimit3")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.primary)
-
-                HStack(spacing: 8) {
-                    Image(colorScheme == .dark ? "BrandMarkDark" : "BrandMarkLight")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 26, height: 26)
-                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-
-                    Spacer(minLength: 6)
-
-                    statusPill
-                }
-                .padding(.horizontal, 16)
+    /// iOS 26 系统滚动边缘渐隐；旧系统沿用默认导航栏模糊
+    private struct ScrollEdgeFade: ViewModifier {
+        func body(content: Content) -> some View {
+            if #available(iOS 26.0, *) {
+                content.scrollEdgeEffectStyle(.soft, for: .top)
+            } else {
+                content
             }
-            .frame(height: 44)
-
-            Rectangle()
-                .fill(Color.primary.opacity(0.12))
-                .frame(height: 0.5)
         }
-        .background(.ultraThinMaterial, ignoresSafeAreaEdges: .top)
     }
 
     private var header: some View {
@@ -193,24 +153,18 @@ struct ContentView: View {
                 )
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("Unlimit3")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
                 Text(L10n.t("解除免费 Apple ID 侧载 3 个 App 的限制", "Remove the 3-app sideload limit for free Apple IDs"))
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.68)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
             }
 
             Spacer(minLength: 4)
 
             statusPill
         }
-        .padding(.top, 6)
+        .padding(.top, 2)
         .padding(.bottom, 10)
     }
 
@@ -901,9 +855,3 @@ struct BlockCursor: View {
 }
 
 
-private struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
