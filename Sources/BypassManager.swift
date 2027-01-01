@@ -183,6 +183,8 @@ final class BypassManager: ObservableObject {
                 self.statusDetail = L10n.t("扫描并移除免费 ID 侧载限制标记…", "Scanning and removing sideload validation flags…")
             }
 
+            self.reportPanics()
+
             let result = Self.performBypass()
 
             DispatchQueue.main.async {
@@ -349,6 +351,76 @@ final class BypassManager: ObservableObject {
         }
 
         return results.sorted { $0.name.lowercased() < $1.name.lowercased() }
+    }
+
+    private func reportPanics() {
+        let panics = Self.scanPanics()
+        if panics.isEmpty {
+            appendLog(L10n.t("(panic) 无内核崩溃记录", "(panic) no kernel panic records"))
+            return
+        }
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MM-dd HH:mm"
+        let latest = panics[0]
+        appendLog(L10n.t(
+            "(panic) 发现 \(panics.count) 份内核崩溃日志，最近 \(formatter.string(from: latest.date))：\(latest.name)",
+            "(panic) \(panics.count) panic log(s), latest \(formatter.string(from: latest.date)): \(latest.name)"
+        ))
+
+        if let reason = Self.panicReason(latest.path) {
+            appendLog("(panic) " + reason)
+            if reason.lowercased().contains("sandbox") {
+                appendLog(L10n.t(
+                    "(panic) 崩溃涉及 sandbox，疑似沙盒扩展操作触发",
+                    "(panic) sandbox-related panic, likely triggered by sandbox extension modification"
+                ))
+            }
+        }
+    }
+
+    private static func scanPanics() -> [(name: String, date: Date, path: String)] {
+        let fm = FileManager.default
+        let roots = [
+            "/var/mobile/Library/Logs/CrashReporter",
+            "/System/Library/DiagnosticReports",
+            "/var/db/DiagnosticReports"
+        ]
+
+        var seen = Set<String>()
+        var results: [(name: String, date: Date, path: String)] = []
+
+        for root in roots {
+            guard let entries = try? fm.contentsOfDirectory(atPath: root) else { continue }
+
+            for entry in entries where entry.hasPrefix("panic-full") && entry.hasSuffix(".ips") {
+                if seen.contains(entry) { continue }
+                seen.insert(entry)
+
+                let path = root + "/" + entry
+                let attrs = try? fm.attributesOfItem(atPath: path)
+                let date = (attrs?[.modificationDate] as? Date) ?? Date.distantPast
+                results.append((entry, date, path))
+            }
+        }
+
+        return results.sorted(by: { $0.date > $1.date })
+    }
+
+    private static func panicReason(_ path: String) -> String? {
+        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
+        defer { try? handle.close() }
+
+        guard let data = try? handle.read(upToCount: 4096),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+
+        for rawLine in text.split(separator: "\n") {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("panic(") {
+                return String(line.prefix(160))
+            }
+        }
+        return nil
     }
 
     private static func performBypass() -> BypassResult {

@@ -427,6 +427,9 @@ struct ContentView: View {
         if line.hasPrefix("(ds)") {
             return indigo
         }
+        if line.hasPrefix("(panic)") {
+            return red
+        }
         if line.hasPrefix("(sys)") {
             return Color(uiColor: .systemTeal)
         }
@@ -446,7 +449,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.7")
+            Text("Unlimit3 1.0.8")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
         }
