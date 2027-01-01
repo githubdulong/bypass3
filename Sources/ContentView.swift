@@ -601,7 +601,7 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 5) {
-            Text(L10n.t("每次侧载新应用后，再点一次即可。", "After sideloading a new app, tap once more."))
+            Text(L10n.t("侧载新应用后，点一次解除限制即可。", "After sideloading a new app, tap once to remove the restriction."))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
