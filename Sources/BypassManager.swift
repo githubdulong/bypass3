@@ -390,7 +390,7 @@ final class BypassManager: ObservableObject {
     private func reportPanics() {
         let panics = Self.scanPanics()
         if panics.isEmpty {
-            appendLog(L10n.t("(panic) 无内核崩溃记录", "(panic) no kernel panic records"))
+            appendLog(L10n.t("(panic) 最近 24 小时无内核崩溃记录", "(panic) no kernel panic records in the last 24 hours"))
             return
         }
 
@@ -398,8 +398,8 @@ final class BypassManager: ObservableObject {
         formatter.dateFormat = "MM-dd HH:mm"
         let latest = panics[0]
         appendLog(L10n.t(
-            "(panic) 发现 \(panics.count) 份内核崩溃日志，最近 \(formatter.string(from: latest.date))：\(latest.name)",
-            "(panic) \(panics.count) panic log(s), latest \(formatter.string(from: latest.date)): \(latest.name)"
+            "(panic) 最近 24 小时发现 \(panics.count) 份内核崩溃日志，最近 \(formatter.string(from: latest.date))：\(latest.name)",
+            "(panic) \(panics.count) panic log(s) in the last 24 hours, latest \(formatter.string(from: latest.date)): \(latest.name)"
         ))
 
         if let reason = Self.panicReason(latest.path) {
@@ -444,7 +444,11 @@ final class BypassManager: ObservableObject {
             }
         }
 
-        return results.sorted(by: { $0.date > $1.date })
+        // 只看最近 24 小时的记录：旧日志不参与统计，也不去读它们
+        let cutoff = Date().addingTimeInterval(-24 * 60 * 60)
+        return results
+            .filter { $0.date >= cutoff }
+            .sorted(by: { $0.date > $1.date })
     }
 
     private static func panicReason(_ path: String) -> String? {
