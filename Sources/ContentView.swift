@@ -50,24 +50,27 @@ struct ContentView: View {
         ZStack {
             Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
 
-            GeometryReader { _ in
-                VStack(spacing: 14) {
-                    header
-                    statusCard
-                    actionButton
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 14) {
+                        header
+                        statusCard
+                        actionButton
 
-                    if !mgr.apps.isEmpty {
-                        appSection
+                        if !mgr.apps.isEmpty {
+                            appSection
+                        }
+
+                        consoleCard
+                            .frame(minHeight: 160, maxHeight: .infinity)
+
+                        footer
                     }
-
-                    consoleCard
-                        .frame(maxHeight: .infinity)
-
-                    footer
+                    .padding(.horizontal, 16)
+                    .padding(.top, 30)
+                    .padding(.bottom, 12)
+                    .frame(minHeight: geo.size.height)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 30)
-                .padding(.bottom, 12)
             }
         }
         .onAppear { mgr.bootstrap() }
@@ -434,7 +437,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.5")
+            Text("Unlimit3 1.0.6")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
         }
