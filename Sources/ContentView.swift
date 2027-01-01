@@ -664,9 +664,12 @@ struct ContentView: View {
                 .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
                 .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.9 : 0.82))
 
-            Text(L10n.t("内核利用基于 Terminus (GPL-3.0)", "Kernel exploit based on Terminus (GPL-3.0)"))
+            Text(L10n.t("内核利用基于 Terminus（GPL-3.0）·Sources/KExploit",
+                        "Kernel exploit based on Terminus (GPL-3.0) · Sources/KExploit"))
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
 
             Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
                 HStack(spacing: 3) {
