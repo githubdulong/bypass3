@@ -5,6 +5,7 @@ struct ContentView: View {
     @ObservedObject private var mgr = BypassManager.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var showRebootConfirm = false
+    @State private var scrollOffset: CGFloat = 0
 
     private var blue: Color { Color(uiColor: .systemBlue) }
     private var indigo: Color { Color(uiColor: .systemIndigo) }
@@ -89,6 +90,8 @@ struct ContentView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         header
+                            .opacity(largeHeaderOpacity)
+
                         statusCard
                         actionButton
 
@@ -107,9 +110,26 @@ struct ContentView: View {
                         footer
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 52)
+                    .padding(.top, 6)
                     .padding(.bottom, 20)
                     .frame(minHeight: geo.size.height, alignment: .top)
+                    .background(
+                        GeometryReader { inner in
+                            Color.clear.preference(
+                                key: ScrollOffsetKey.self,
+                                value: inner.frame(in: .named("pageScroll")).minY
+                            )
+                        }
+                    )
+                }
+                .coordinateSpace(name: "pageScroll")
+                .onPreferenceChange(ScrollOffsetKey.self) { value in
+                    scrollOffset = value
+                }
+                .overlay(alignment: .top) {
+                    compactBar
+                        .opacity(compactBarProgress)
+                        .allowsHitTesting(compactBarProgress > 0.05)
                 }
             }
         }
@@ -121,6 +141,39 @@ struct ContentView: View {
             Text(L10n.t("会触发一次内核重启：屏幕可能短暂黑屏或卡一下，设备随后自动重启，约需 1 分钟。",
                         "This triggers a kernel reboot: the screen may go black or freeze briefly, then the device restarts automatically (about a minute)."))
         }
+    }
+
+    /// 向下滚动的距离（内容往上走为正值）
+    private var pullUp: CGFloat { max(0, -scrollOffset) }
+    private var compactBarProgress: CGFloat { min(max((pullUp - 20) / 24, 0), 1) }
+    private var largeHeaderOpacity: CGFloat { 1 - min(max((pullUp - 6) / 28, 0), 1) }
+
+    /// iOS 风格内联标题栏：滚过大标题后从透明渐显，材质底延伸进状态栏
+    private var compactBar: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Image(colorScheme == .dark ? "BrandMarkDark" : "BrandMarkLight")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 26, height: 26)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+
+                Text("Unlimit3")
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.primary)
+
+                Spacer(minLength: 6)
+
+                statusPill
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 44)
+
+            Rectangle()
+                .fill(Color.primary.opacity(0.12))
+                .frame(height: 0.5)
+        }
+        .background(.ultraThinMaterial, ignoresSafeAreaEdges: .top)
     }
 
     private var header: some View {
@@ -840,5 +893,13 @@ struct BlockCursor: View {
             .onReceive(timer) { _ in
                 visible.toggle()
             }
+    }
+}
+
+
+private struct ScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
