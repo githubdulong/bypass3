@@ -418,71 +418,98 @@ struct ContentView: View {
                 .fill(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.07))
                 .frame(height: 1)
 
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 5) {
-                        if logLines.isEmpty {
-                            HStack(spacing: 5) {
-                                Text("$")
-                                    .foregroundStyle(termGreen)
-                                Text(L10n.t("等待运行日志…", "waiting for logs…"))
-                                    .foregroundStyle(termDim)
-                                BlockCursor(tint: termGreen)
-                            }
-                            .font(.system(size: 11.5, design: .monospaced))
-                            .padding(.vertical, 6)
-                        } else {
-                            ForEach(Array(logLines.enumerated()), id: \.offset) { index, line in
-                                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                                    if !logTag(line).isEmpty {
-                                        Text(logTag(line))
-                                            .foregroundStyle(termDim)
-                                            .frame(width: 46, alignment: .leading)
-                                    }
-                                    Text(logBody(line))
-                                        .foregroundStyle(logColor(for: line))
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .textSelection(.enabled)
-                                    if mgr.isBusy && index == logLines.count - 1 {
-                                        BlockCursor(tint: termGreen)
-                                            .padding(.leading, 2)
-                                    }
-                                }
-                                .font(.system(size: 11.5, design: .monospaced))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .id(index)
-                            }
-
-                            if !mgr.isBusy {
-                                HStack(spacing: 5) {
-                                    Text("$")
-                                        .foregroundStyle(termGreen)
-                                    BlockCursor(tint: termGreen)
-                                }
-                                .font(.system(size: 11.5, design: .monospaced))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.top, 2)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                }
+            SelectableLogView(attributed: attributedLog, autoScroll: mgr.isBusy)
                 .frame(minHeight: 150, maxHeight: .infinity)
-                .onChange(of: logLines.count) { _ in
-                    guard let last = logLines.indices.last else { return }
-                    withAnimation(.easeOut(duration: 0.15)) {
-                        proxy.scrollTo(last, anchor: .bottom)
-                    }
+
+            HStack(spacing: 5) {
+                Text("$")
+                    .foregroundStyle(termGreen)
+                if mgr.isBusy {
+                    Text(L10n.t("运行中", "running"))
+                        .foregroundStyle(termDim)
                 }
+                BlockCursor(tint: termGreen)
+                Spacer(minLength: 0)
             }
+            .font(.system(size: 11.5, design: .monospaced))
+            .padding(.horizontal, 14)
+            .padding(.top, 2)
+            .padding(.bottom, 11)
         }
         .background(termBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08), lineWidth: 1)
         )
+    }
+
+    // MARK: - 日志分色
+
+    private enum LogKind {
+        case error, warning, success, meta, normal
+    }
+
+    private var logPalette: LogPalette {
+        colorScheme == .dark
+            ? LogPalette(
+                text: UIColor(white: 0.92, alpha: 1),
+                secondary: UIColor(white: 0.68, alpha: 1),
+                dim: UIColor(white: 0.45, alpha: 1),
+                green: UIColor(red: 0.30, green: 0.86, blue: 0.47, alpha: 1),
+                amber: UIColor(red: 0.98, green: 0.76, blue: 0.28, alpha: 1),
+                red: UIColor(red: 1.0, green: 0.42, blue: 0.37, alpha: 1)
+            )
+            : LogPalette(
+                text: UIColor(white: 0.10, alpha: 1),
+                secondary: UIColor(white: 0.34, alpha: 1),
+                dim: UIColor(white: 0.55, alpha: 1),
+                green: UIColor(red: 0.08, green: 0.58, blue: 0.26, alpha: 1),
+                amber: UIColor(red: 0.74, green: 0.47, blue: 0.02, alpha: 1),
+                red: UIColor(red: 0.80, green: 0.17, blue: 0.14, alpha: 1)
+            )
+    }
+
+    private var attributedLog: NSAttributedString {
+        let font = UIFont.monospacedSystemFont(ofSize: 11.5, weight: .regular)
+        let tagFont = UIFont.monospacedSystemFont(ofSize: 11.5, weight: .medium)
+        let para = NSMutableParagraphStyle()
+        para.lineSpacing = 2.5
+        para.paragraphSpacing = 4
+        para.lineBreakMode = .byWordWrapping
+
+        let out = NSMutableAttributedString()
+        for (index, line) in logLines.enumerated() {
+            let tag = logTag(line)
+            let body = logBody(line)
+            let color: UIColor
+            switch logKind(for: line) {
+            case .error: color = logPalette.red
+            case .warning: color = logPalette.amber
+            case .success: color = logPalette.green
+            case .meta: color = logPalette.secondary
+            case .normal: color = logPalette.text
+            }
+            if !tag.isEmpty {
+                let padded = tag.count >= 8 ? tag + " " : tag.padding(toLength: 8, withPad: " ", startingAt: 0)
+                out.append(NSAttributedString(string: padded, attributes: [
+                    .font: tagFont,
+                    .foregroundColor: logPalette.dim,
+                    .paragraphStyle: para
+                ]))
+            }
+            out.append(NSAttributedString(string: body, attributes: [
+                .font: font,
+                .foregroundColor: color,
+                .paragraphStyle: para
+            ]))
+            if index < logLines.count - 1 {
+                out.append(NSAttributedString(string: "\n", attributes: [
+                    .font: font,
+                    .paragraphStyle: para
+                ]))
+            }
+        }
+        return out
     }
 
     /// 取日志行前缀标签，如 "(sbx) ..." → "sbx"；无标签返回空串。
@@ -499,19 +526,26 @@ struct ContentView: View {
         return body.hasPrefix(" ") ? String(body.dropFirst()) : String(body)
     }
 
-    private func logColor(for line: String) -> Color {
+    private func logKind(for line: String) -> LogKind {
         let lower = line.lowercased()
         if lower.contains("failed") || lower.contains("error") || lower.contains("refusing")
             || lower.contains("unavailable") || lower.contains("失败") || lower.contains("不可用")
-            || lower.contains("无法") {
-            return termRed
+            || lower.contains("无法") || lower.contains("panic(cpu") {
+            return .error
+        }
+        if lower.contains("panic") {
+            if lower.contains("无内核崩溃") || lower.contains("no kernel panic") { return .success }
+            return .warning
         }
         if lower.contains("escaped") || lower.contains("ready") || lower.contains("success")
             || lower.contains("done") || lower.contains("就绪") || lower.contains("已解除")
             || lower.contains("验签通过") || lower.contains("removed") {
-            return termGreen
+            return .success
         }
-        return termText
+        if line.hasPrefix("(sys)") || line.hasPrefix("(scan)") {
+            return .meta
+        }
+        return .normal
     }
 
     private var rebootHint: some View {
@@ -590,6 +624,55 @@ struct ContentView: View {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         return build.isEmpty ? short : "\(short) (\(build))"
+    }
+}
+
+// MARK: - 终端日志视图
+
+struct LogPalette {
+    let text: UIColor
+    let secondary: UIColor
+    let dim: UIColor
+    let green: UIColor
+    let amber: UIColor
+    let red: UIColor
+}
+
+/// 可自由选取段落的日志视图（UITextView 包一层）：支持拖拽选取、跨行复制、长按调系统菜单。
+struct SelectableLogView: UIViewRepresentable {
+    let attributed: NSAttributedString
+    let autoScroll: Bool
+
+    func makeUIView(context: Context) -> UITextView {
+        let tv = UITextView()
+        tv.isEditable = false
+        tv.isSelectable = true
+        tv.isScrollEnabled = true
+        tv.backgroundColor = .clear
+        tv.alwaysBounceVertical = true
+        tv.textContainerInset = UIEdgeInsets(top: 12, left: 10, bottom: 10, right: 12)
+        tv.textContainer.lineFragmentPadding = 0
+        tv.autocorrectionType = .no
+        tv.autocapitalizationType = .none
+        tv.spellCheckingType = .no
+        tv.dataDetectorTypes = []
+        tv.contentInsetAdjustmentBehavior = .never
+        tv.showsVerticalScrollIndicator = true
+        return tv
+    }
+
+    func updateUIView(_ tv: UITextView, context: Context) {
+        guard !(tv.attributedText ?? NSAttributedString()).isEqual(to: attributed) else { return }
+        let maxBefore = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
+        let wasNearBottom = tv.contentOffset.y >= maxBefore - 32
+
+        tv.attributedText = attributed
+
+        if autoScroll || wasNearBottom {
+            tv.layoutIfNeeded()
+            let maxAfter = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
+            tv.setContentOffset(CGPoint(x: 0, y: maxAfter), animated: false)
+        }
     }
 }
 
