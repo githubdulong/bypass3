@@ -64,7 +64,7 @@ struct ContentView: View {
                     footer
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .padding(.top, 30)
                 .padding(.bottom, 24)
             }
         }
@@ -430,7 +430,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Text("Unlimit3 1.0.3")
+            Text("Unlimit3 1.0.4")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
         }
