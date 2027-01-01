@@ -138,8 +138,8 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 13) {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
-                    if mgr.phase == .done {
-                        PulseHalo(tint: statusTint)
+                    if mgr.phase == .ready || mgr.phase == .running || mgr.phase == .done {
+                        PulseHalo(tint: statusTint, diameter: 44, spread: 1.75, duration: mgr.phase == .running ? 1.4 : 2.1)
                     }
                     Circle()
                         .fill(statusTint.opacity(0.13))
@@ -147,6 +147,7 @@ struct ContentView: View {
                     Image(systemName: statusIcon)
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(statusTint)
+                        .modifier(BreathingScale(low: 1.0, high: 1.14, duration: 1.5, active: mgr.phase == .ready || mgr.phase == .running))
                 }
                 .frame(width: 44, height: 44)
 
@@ -373,6 +374,14 @@ struct ContentView: View {
             Divider()
                 .overlay(Color.primary.opacity(0.08))
 
+            if mgr.isBusy {
+                ScanningBar(tint: statusTint)
+                    .frame(height: 2)
+                    .clipShape(Capsule())
+                    .padding(.horizontal, 12)
+                    .padding(.top, 6)
+            }
+
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 4) {
@@ -392,7 +401,8 @@ struct ContentView: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                         .textSelection(.enabled)
                                     if index == logLines.count - 1 && mgr.isBusy {
-                                        BlinkingCaret(tint: logColor(for: line))
+                                        StreamingDots(tint: logColor(for: line))
+                                            .padding(.top, 4)
                                     }
                                 }
                                 .id(index)
@@ -401,7 +411,8 @@ struct ContentView: View {
                                 HStack(alignment: .top, spacing: 5) {
                                     Text("›")
                                         .foregroundStyle(.tertiary)
-                                    BlinkingCaret(tint: .secondary)
+                                    StreamingDots(tint: statusTint)
+                                        .padding(.top, 4)
                                 }
                             }
                         }
@@ -483,47 +494,100 @@ struct ContentView: View {
 
 // MARK: - 动态效果组件
 
-/// 闪烁的状态圆点：呼吸式明暗切换。
+/// 呼吸圆点：明暗呼吸 + 外圈光晕扩散。
 struct BlinkingDot: View {
     let tint: Color
-    @State private var dim = false
 
     var body: some View {
-        Circle()
-            .fill(tint)
-            .frame(width: 6, height: 6)
-            .opacity(dim ? 0.30 : 1.0)
-            .animation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true), value: dim)
-            .onAppear { dim = true }
+        ZStack {
+            PulseHalo(tint: tint, diameter: 6, spread: 2.6, duration: 1.8)
+            Circle()
+                .fill(tint)
+                .frame(width: 6, height: 6)
+                .opacity(0.55)
+                .modifier(BreathingScale(low: 0.82, high: 1.0, duration: 1.5))
+        }
+        .frame(width: 6, height: 6)
     }
 }
 
-/// 完成状态的外圈脉冲光晕。
+/// 外圈光晕扩散：一圈从本体向外扩散并淡出，循环往复。
 struct PulseHalo: View {
     let tint: Color
+    var diameter: CGFloat = 44
+    var spread: CGFloat = 1.7
+    var duration: Double = 2.0
+    var lineWidth: CGFloat = 1.6
     @State private var expand = false
 
     var body: some View {
         Circle()
-            .stroke(tint.opacity(0.42), lineWidth: 2)
-            .scaleEffect(expand ? 1.55 : 0.92)
-            .opacity(expand ? 0 : 0.9)
-            .animation(.easeOut(duration: 1.6).repeatForever(autoreverses: false), value: expand)
+            .stroke(tint.opacity(0.55), lineWidth: lineWidth)
+            .frame(width: diameter, height: diameter)
+            .scaleEffect(expand ? spread : 1.0)
+            .opacity(expand ? 0 : 0.85)
+            .animation(.easeOut(duration: duration).repeatForever(autoreverses: false), value: expand)
             .onAppear { expand = true }
     }
 }
 
-/// 日志末尾的闪烁光标。
-struct BlinkingCaret: View {
+/// 呼吸式缩放。
+struct BreathingScale: ViewModifier {
+    let low: CGFloat
+    let high: CGFloat
+    let duration: Double
+    var active: Bool = true
+    @State private var small = true
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(active ? (small ? low : high) : 1.0)
+            .animation(active ? .easeInOut(duration: duration).repeatForever(autoreverses: true) : .default, value: small)
+            .onAppear { small = false }
+            .onChange(of: active) { _ in small.toggle() }
+    }
+}
+
+/// 日志末尾的流动省略号。
+struct StreamingDots: View {
     let tint: Color
-    @State private var on = true
+    @State private var phase = 0
+
+    private let timer = Timer.publish(every: 0.34, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-            .fill(tint)
-            .frame(width: 6, height: 12)
-            .opacity(on ? 1.0 : 0.15)
-            .animation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true), value: on)
-            .onAppear { on = false }
+        HStack(spacing: 2) {
+            ForEach(0..<3, id: \.self) { index in
+                Circle()
+                    .fill(tint)
+                    .frame(width: 3.5, height: 3.5)
+                    .opacity(phase == index ? 1.0 : 0.25)
+                    .scaleEffect(phase == index ? 1.0 : 0.75)
+                    .animation(.easeInOut(duration: 0.24), value: phase)
+            }
+        }
+        .onReceive(timer) { _ in
+            phase = (phase + 1) % 3
+        }
+    }
+}
+
+/// 青色扫描光条：运行中横向往复滑动，暗示仍在处理。
+struct ScanningBar: View {
+    let tint: Color
+    @State private var shift: CGFloat = -0.55
+
+    var body: some View {
+        GeometryReader { geo in
+            LinearGradient(
+                colors: [tint.opacity(0), tint.opacity(0.75), tint.opacity(0)],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(width: geo.size.width * 0.42, height: geo.size.height)
+            .offset(x: shift * geo.size.width)
+            .animation(.easeInOut(duration: 1.35).repeatForever(autoreverses: true), value: shift)
+            .onAppear { shift = 0.55 }
+        }
     }
 }
