@@ -4,7 +4,7 @@
   <img src="assets/icon.png" width="128" alt="Unlimit3" />
 </p>
 
-[简体中文](README.md) · [English](README.en.md)
+<p align="center">[简体中文](README.md) · [English](README.en.md)</p>
 
 A standalone iOS app that removes the 3-app sideload limit for free Apple IDs.
 
