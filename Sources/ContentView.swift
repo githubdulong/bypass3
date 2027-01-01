@@ -5,6 +5,7 @@ struct ContentView: View {
     @ObservedObject private var mgr = BypassManager.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var showRebootConfirm = false
+    @State private var logViewHeight: CGFloat = 140
 
     private var blue: Color { Color(uiColor: .systemBlue) }
     private var indigo: Color { Color(uiColor: .systemIndigo) }
@@ -417,8 +418,8 @@ struct ContentView: View {
                 .fill(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.07))
                 .frame(height: 1)
 
-            SelectableLogView(attributed: attributedLog)
-                .frame(height: 240)
+            SelectableLogView(attributed: attributedLog, maxHeight: 240, measuredHeight: $logViewHeight)
+                .frame(height: logViewHeight)
 
             HStack(spacing: 5) {
                 Text("$")
@@ -640,6 +641,26 @@ struct LogPalette {
 /// 可自由选取段落的日志视图（UITextView 包一层）：支持拖拽选取、跨行复制、长按调系统菜单。
 struct SelectableLogView: UIViewRepresentable {
     let attributed: NSAttributedString
+    let maxHeight: CGFloat
+    @Binding var measuredHeight: CGFloat
+
+    final class Coordinator {
+        var lastHeight: CGFloat = 0
+        let maxHeight: CGFloat
+        let onHeight: (CGFloat) -> Void
+        init(maxHeight: CGFloat, onHeight: @escaping (CGFloat) -> Void) {
+            self.maxHeight = maxHeight
+            self.onHeight = onHeight
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(maxHeight: maxHeight) { value in
+            if abs(measuredHeight - value) >= 1 {
+                measuredHeight = value
+            }
+        }
+    }
 
     func makeUIView(context: Context) -> UITextView {
         let tv = UITextView()
@@ -660,12 +681,27 @@ struct SelectableLogView: UIViewRepresentable {
     }
 
     func updateUIView(_ tv: UITextView, context: Context) {
+        let coord = context.coordinator
+        coord.minHeightCheck(tv, attributed: attributed)
+        measure(tv, coordinator: coord)
+    }
+
+    private func measure(_ tv: UITextView, coordinator: Coordinator) {
+        guard tv.bounds.width > 1 else { return }
+        let fit = tv.sizeThatFits(CGSize(width: tv.bounds.width, height: .greatestFiniteMagnitude)).height
+        let clamped = min(coordinator.maxHeight, max(56, ceil(fit)))
+        guard abs(clamped - coordinator.lastHeight) >= 1 else { return }
+        coordinator.lastHeight = clamped
+        DispatchQueue.main.async { coordinator.onHeight(clamped) }
+    }
+}
+
+private extension SelectableLogView.Coordinator {
+    func minHeightCheck(_ tv: UITextView, attributed: NSAttributedString) {
         guard !(tv.attributedText ?? NSAttributedString()).isEqual(to: attributed) else { return }
         let maxBefore = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
         let wasNearBottom = tv.contentOffset.y >= maxBefore - 32
-
         tv.attributedText = attributed
-
         if wasNearBottom {
             tv.layoutIfNeeded()
             let maxAfter = max(-tv.adjustedContentInset.top, tv.contentSize.height - tv.bounds.height + tv.adjustedContentInset.bottom)
