@@ -659,17 +659,19 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 5) {
-            Text(L10n.t("基于 lara · lara-f2 · ios-offsets-db 构建",
-                        "Built on lara · lara-f2 · ios-offsets-db"))
+        VStack(spacing: 7) {
+            Text("Unlimit3 · v\(appVersion)")
+                .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.9 : 0.82))
+
+            Text("Powered by lara · lara-f2 · ios-offsets-db")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
 
             Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
-                HStack(spacing: 4) {
-                    Text("Unlimit3 \(appVersion) · GitHub")
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                HStack(spacing: 3) {
+                    Text("GitHub")
+                        .font(.system(size: 10, weight: .semibold))
                     Image(systemName: "arrow.up.right.square")
                         .font(.system(size: 9, weight: .semibold))
                 }
@@ -677,6 +679,8 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
         }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .padding(.top, 2)
     }
 
