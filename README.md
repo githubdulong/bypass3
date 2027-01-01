@@ -1,13 +1,21 @@
-# 破三
+# Unlimit3
 
-只保留「破三」功能的独立 iOS App：运行内核利用、解除沙箱，并移除侧载应用的 3 个应用限制标记。
+独立 iOS App：解除免费 ID 侧载的 3 个应用限制。
 
 ## 功能
 
-- 一键运行内核利用并解除沙箱
+- 一键运行内核利用并建立根目录读取权限
 - 扫描 `/private/var/containers/Bundle/Application` 下的侧载应用
+- 仅对需要处理的应用临时切换到根目录写入权限
 - 移除 `com.apple.installd.validatedByFreeProfile` 扩展属性
-- 只显示破三必需的界面与运行日志
+- 处理完成后恢复读取权限，可在同一进程内重复执行，无需重启设备
+- 只保留解除限制必需的界面与运行日志
+
+## 使用
+
+1. 安装并打开 Unlimit3。
+2. 点击「一键解除限制」，等待内核利用和侧载应用扫描完成。
+3. 侧载新应用后，再点一次即可。
 
 ## 依赖
 
@@ -15,6 +23,17 @@
 - `libxpf.dylib`、`libgrabkernel2.dylib`
 - 内核利用模板 `f2leak_tpl*.hwx`、`leak23*.hwx`、`terminus_templates/*.hwx`
 - 原 lara 项目中的 `krw_bridge`、`libkrw`、`offsets`、`pe/vfs`、`TaskRop` 等内核利用模块
+
+## 引用的漏洞与上游项目
+
+- [rooootdev/lara](https://github.com/rooootdev/lara)：上游项目，提供 3 App Bypass 思路、沙盒扩展与大量内核利用基础设施。
+- [Ping-2o/lara-f2](https://github.com/Ping-2o/lara-f2)：lara 的 F2 分支，本项目使用其 ANE F2 内核读写链、签名偏移配置流程与相关后利用模块。
+- [Ping-2o/ios-offsets-db](https://github.com/Ping-2o/ios-offsets-db)：提供设备与系统版本对应的签名偏移配置。
+- Terminus / Revealer team：ANE 利用、编译器克隆传输、KASLR 解析与内核读写相关研究。派生代码遵循 GPL-3.0，许可与声明见 `Sources/KExploit/LICENSE_Terminus.txt`、`Sources/KExploit/LICENSE_Terminus_GPL-3.0.txt`、`Sources/KExploit/NOTICE_Terminus.txt`。
+- [CVE-2026-132412](https://willenborg.dev/blog/missed-a-spot/)：decmpfs 未初始化页泄漏写文，用作 KASLR slide oracle（由签名配置启用）。
+- [opa334/ChOma](https://github.com/opa334/ChOma)、XPF：内核镜像解析与相关基础组件（MIT）。
+- [AlfieCG/libgrabkernel2](https://github.com/AlfieCG/libgrabkernel2)：内核缓存获取组件（MIT）。
+- Siguza/libkrw：libkrw 内核读写接口约定。
 
 ## 构建
 
@@ -27,4 +46,4 @@ xcodegen generate
 
 ## 许可证
 
-内核利用与模板部分沿用原 lara / Terminus 项目，相关许可证见 `Sources/KExploit/`。
+内核利用与模板部分沿用原 lara / Terminus 项目，相关许可证与声明见 `Sources/KExploit/`。

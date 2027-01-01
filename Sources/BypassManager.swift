@@ -17,6 +17,7 @@ struct BypassResult {
     let processed: Int
     let failed: Int
     let found: Int
+    let writeError: String?
 }
 
 enum BypassPhase {
@@ -52,9 +53,9 @@ final class BypassManager: ObservableObject {
     var actionTitle: String {
         switch phase {
         case .preparing: return "正在准备…"
-        case .ready: return "一键破三"
-        case .running: return "正在破三…"
-        case .done: return "再次破三"
+        case .ready: return "一键解除限制"
+        case .running: return "正在解除限制…"
+        case .done: return "再次解除限制"
         case .failed: return "重试"
         }
     }
@@ -86,7 +87,7 @@ final class BypassManager: ObservableObject {
                 if ready {
                     self.phase = .ready
                     self.statusTitle = "准备就绪"
-                    self.statusDetail = "点击下方按钮，一键解除 3 个应用限制。"
+                    self.statusDetail = "点击下方按钮，解除免费 ID 侧载 3 个应用限制。"
                     self.progress = 0.05
                 } else {
                     let machine = String(cString: lara_profile_current_machine())
@@ -103,7 +104,7 @@ final class BypassManager: ObservableObject {
         guard canTapAction else { return }
 
         phase = .running
-        statusTitle = "正在破三"
+        statusTitle = "正在解除限制"
         statusDetail = "初始化内核利用…"
         progress = 0.10
         logText = ""
@@ -121,7 +122,7 @@ final class BypassManager: ObservableObject {
             if !ds_is_ready() {
                 let result = ds_run()
                 if result != 0 || !ds_is_ready() {
-                    self.fail("内核利用失败（\(result)），请重启手机后再试。")
+                    self.fail("内核利用未就绪（\(result)），可重启手机后再试。")
                     return
                 }
             }
@@ -135,15 +136,15 @@ final class BypassManager: ObservableObject {
 
             let sbxResult = sbx_escape(ds_get_our_proc())
             if sbxResult != 0 {
-                self.fail("沙盒逃逸失败（\(sbxResult)），请重启手机后再试。")
+                self.fail("沙盒读取权限未建立（\(sbxResult)），请重试或重启 App。")
                 return
             }
 
             DispatchQueue.main.async {
                 self.sandboxReady = true
                 self.progress = max(self.progress, 0.82)
-                self.statusTitle = "正在破三"
-                self.statusDetail = "扫描并移除限制标记…"
+                self.statusTitle = "正在解除限制"
+                self.statusDetail = "扫描并移除免费 ID 侧载限制标记…"
             }
 
             let result = Self.performBypass()
@@ -152,18 +153,26 @@ final class BypassManager: ObservableObject {
                 self.apps = result.apps
                 self.progress = 1.0
 
-                if result.found == 0 {
+                if let writeError = result.writeError {
+                    self.phase = .failed
+                    self.statusTitle = "写入权限未建立"
+                    self.statusDetail = writeError
+                } else if result.found == 0 {
                     self.phase = .done
                     self.statusTitle = "未找到侧载应用"
-                    self.statusDetail = "没有发现带 embedded.mobileprovision 的应用。"
+                    self.statusDetail = "没有发现带 embedded.mobileprovision 的侧载应用。"
                 } else if result.failed > 0 {
                     self.phase = .done
                     self.statusTitle = "部分完成"
-                    self.statusDetail = "处理 \(result.processed) 个，失败 \(result.failed) 个。可再点一次重试。"
+                    self.statusDetail = "已处理 \(result.processed) 个，失败 \(result.failed) 个。可再点一次重试。"
+                } else if result.processed == 0 {
+                    self.phase = .done
+                    self.statusTitle = "无需重复处理"
+                    self.statusDetail = "当前 \(result.found) 个应用均已解除免费 ID 侧载 3 个应用限制。"
                 } else {
                     self.phase = .done
-                    self.statusTitle = "破三完成"
-                    self.statusDetail = "共处理 \(result.processed) 个应用，全部已解除 3 个应用限制。"
+                    self.statusTitle = "解除完成"
+                    self.statusDetail = "已解除 \(result.processed) 个应用的免费 ID 侧载 3 个应用限制。"
                 }
             }
         }
@@ -172,7 +181,7 @@ final class BypassManager: ObservableObject {
     private func fail(_ message: String) {
         DispatchQueue.main.async {
             self.phase = .failed
-            self.statusTitle = "破三失败"
+            self.statusTitle = "解除失败"
             self.statusDetail = message
             self.progress = 1.0
         }
@@ -309,23 +318,36 @@ final class BypassManager: ObservableObject {
         let before = scanApps()
         var processed = 0
         var failed = 0
+        var writeError: String? = nil
 
-        for app in before {
-            _ = app.path.withCString { apfs_own($0, uid_t(501), gid_t(501)) }
-
-            errno = 0
-            let rc = removexattr(app.path, xattrKey, 0)
-            if rc == 0 || errno == ENOATTR {
-                processed += 1
+        let pending = before.filter { !$0.bypassed }
+        if !pending.isEmpty {
+            if sbx_begin_write() != 0 {
+                writeError = "无法启用应用目录写入权限，请重试。"
+                failed = pending.count
+                BypassManager.shared.appendLog("(bypass) write root unavailable")
             } else {
-                let code = errno
-                let reason = String(cString: strerror(code))
-                BypassManager.shared.appendLog("(bypass) removexattr failed \(app.path) errno=\(code) \(reason)")
-                failed += 1
+                for app in pending {
+                    _ = app.path.withCString { apfs_own($0, uid_t(501), gid_t(501)) }
+
+                    errno = 0
+                    let rc = removexattr(app.path, xattrKey, 0)
+                    if rc == 0 || errno == ENOATTR {
+                        processed += 1
+                    } else {
+                        let code = errno
+                        let reason = String(cString: strerror(code))
+                        BypassManager.shared.appendLog("(bypass) removexattr failed \(app.path) errno=\(code) \(reason)")
+                        failed += 1
+                    }
+                }
+                if sbx_end_write() != 0 {
+                    BypassManager.shared.appendLog("(bypass) write root restore failed")
+                }
             }
         }
 
         let after = scanApps()
-        return BypassResult(apps: after, processed: processed, failed: failed, found: before.count)
+        return BypassResult(apps: after, processed: processed, failed: failed, found: before.count, writeError: writeError)
     }
 }
