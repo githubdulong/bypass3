@@ -47,6 +47,33 @@ struct ContentView: View {
             .map(String.init)
     }
 
+    // 终端配色：黑、灰、绿、红
+    private var termBg: Color {
+        colorScheme == .dark
+            ? Color(red: 0.055, green: 0.055, blue: 0.060)
+            : Color(red: 0.995, green: 0.995, blue: 1.0)
+    }
+
+    private var termText: Color {
+        colorScheme == .dark ? Color(white: 0.93) : Color(white: 0.09)
+    }
+
+    private var termDim: Color {
+        colorScheme == .dark ? Color(white: 0.46) : Color(white: 0.53)
+    }
+
+    private var termGreen: Color {
+        colorScheme == .dark
+            ? Color(red: 0.30, green: 0.86, blue: 0.47)
+            : Color(red: 0.09, green: 0.62, blue: 0.29)
+    }
+
+    private var termRed: Color {
+        colorScheme == .dark
+            ? Color(red: 1.0, green: 0.42, blue: 0.37)
+            : Color(red: 0.82, green: 0.19, blue: 0.15)
+    }
+
     var body: some View {
         ZStack {
             Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
@@ -355,85 +382,94 @@ struct ContentView: View {
 
     private var consoleCard: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Text(L10n.t("运行日志", "Console"))
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.primary)
+            HStack(spacing: 5) {
+                Text("$")
+                    .foregroundStyle(termGreen)
+                Text("unlimit3")
+                    .foregroundStyle(termText)
+                Text("--console")
+                    .foregroundStyle(termDim)
+
+                Spacer(minLength: 6)
 
                 Text(L10n.t("\(logLines.count) 行", "\(logLines.count) lines"))
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.tertiary)
-
-                Spacer()
+                    .font(.system(size: 10.5, weight: .regular, design: .monospaced))
+                    .foregroundStyle(termDim)
 
                 Button {
                     UIPasteboard.general.string = mgr.logText
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "doc.on.doc")
-                        Text(L10n.t("复制", "Copy"))
-                    }
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(Color.primary.opacity(0.06), in: Capsule())
+                    Image(systemName: "doc.on.doc")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(termDim)
+                        .frame(width: 26, height: 26)
+                        .background(
+                            Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.05),
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        )
                 }
                 .buttonStyle(.plain)
             }
+            .font(.system(size: 12, weight: .semibold, design: .monospaced))
             .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.vertical, 10)
 
-            Divider()
-                .overlay(Color.primary.opacity(0.08))
-
-            if mgr.isBusy {
-                ScanningBar(tint: statusTint)
-                    .frame(height: 2)
-                    .clipShape(Capsule())
-                    .padding(.horizontal, 12)
-                    .padding(.top, 6)
-            }
+            Rectangle()
+                .fill(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.07))
+                .frame(height: 1)
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 4) {
+                    LazyVStack(alignment: .leading, spacing: 5) {
                         if logLines.isEmpty {
-                            Text(L10n.t("等待运行日志…", "Waiting for logs…"))
-                                .font(.system(size: 11, design: .monospaced))
-                                .foregroundStyle(.tertiary)
-                                .padding(.vertical, 8)
+                            HStack(spacing: 5) {
+                                Text("$")
+                                    .foregroundStyle(termGreen)
+                                Text(L10n.t("等待运行日志…", "waiting for logs…"))
+                                    .foregroundStyle(termDim)
+                                BlockCursor(tint: termGreen)
+                            }
+                            .font(.system(size: 11.5, design: .monospaced))
+                            .padding(.vertical, 6)
                         } else {
                             ForEach(Array(logLines.enumerated()), id: \.offset) { index, line in
-                                HStack(alignment: .top, spacing: 5) {
-                                    Text("›")
-                                        .foregroundStyle(.tertiary)
-                                    Text(line)
-                                        .font(.system(size: 11, design: .monospaced))
+                                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                                    if !logTag(line).isEmpty {
+                                        Text(logTag(line))
+                                            .foregroundStyle(termDim)
+                                            .frame(width: 46, alignment: .leading)
+                                    }
+                                    Text(logBody(line))
                                         .foregroundStyle(logColor(for: line))
                                         .fixedSize(horizontal: false, vertical: true)
                                         .textSelection(.enabled)
-                                    if index == logLines.count - 1 && mgr.isBusy {
-                                        StreamingDots(tint: logColor(for: line))
-                                            .padding(.top, 4)
+                                    if mgr.isBusy && index == logLines.count - 1 {
+                                        BlockCursor(tint: termGreen)
+                                            .padding(.leading, 2)
                                     }
                                 }
+                                .font(.system(size: 11.5, design: .monospaced))
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .id(index)
                             }
-                            if mgr.isBusy {
-                                HStack(alignment: .top, spacing: 5) {
-                                    Text("›")
-                                        .foregroundStyle(.tertiary)
-                                    StreamingDots(tint: statusTint)
-                                        .padding(.top, 4)
+
+                            if !mgr.isBusy {
+                                HStack(spacing: 5) {
+                                    Text("$")
+                                        .foregroundStyle(termGreen)
+                                    BlockCursor(tint: termGreen)
                                 }
+                                .font(.system(size: 11.5, design: .monospaced))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 2)
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
                 }
-                .frame(minHeight: 140, maxHeight: .infinity)
+                .frame(minHeight: 150, maxHeight: .infinity)
                 .onChange(of: logLines.count) { _ in
                     guard let last = logLines.indices.last else { return }
                     withAnimation(.easeOut(duration: 0.15)) {
@@ -442,39 +478,40 @@ struct ContentView: View {
                 }
             }
         }
-        .background(cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(termBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08), lineWidth: 1)
+        )
+    }
+
+    /// 取日志行前缀标签，如 "(sbx) ..." → "sbx"；无标签返回空串。
+    private func logTag(_ line: String) -> String {
+        guard line.hasPrefix("("), let close = line.firstIndex(of: ")") else { return "" }
+        let tag = String(line[line.index(after: line.startIndex)..<close])
+        return tag.count <= 8 ? tag : ""
+    }
+
+    /// 取去掉标签后的正文。
+    private func logBody(_ line: String) -> String {
+        guard !logTag(line).isEmpty, let close = line.firstIndex(of: ")") else { return line }
+        let body = line[line.index(after: close)...]
+        return body.hasPrefix(" ") ? String(body.dropFirst()) : String(body)
     }
 
     private func logColor(for line: String) -> Color {
         let lower = line.lowercased()
-        if lower.contains("failed") || lower.contains("error") || lower.contains("refusing") || lower.contains("unavailable") {
-            return red
+        if lower.contains("failed") || lower.contains("error") || lower.contains("refusing")
+            || lower.contains("unavailable") || lower.contains("失败") || lower.contains("不可用")
+            || lower.contains("无法") {
+            return termRed
         }
-        if lower.contains("escaped") || lower.contains("ready") || lower.contains("success") || lower.contains("done") {
-            return green
+        if lower.contains("escaped") || lower.contains("ready") || lower.contains("success")
+            || lower.contains("done") || lower.contains("就绪") || lower.contains("已解除")
+            || lower.contains("验签通过") || lower.contains("removed") {
+            return termGreen
         }
-        if lower.contains("warn") {
-            return orange
-        }
-        if line.hasPrefix("(sbx)") {
-            return blue
-        }
-        if line.hasPrefix("(ds)") {
-            return indigo
-        }
-        if line.hasPrefix("(panic)") {
-            return red
-        }
-        if line.hasPrefix("(sys)") {
-            return Color(uiColor: .systemTeal)
-        }
-        if line.hasPrefix("(scan)") {
-            return Color(uiColor: .systemPurple)
-        }
-        if line.hasPrefix("(bypass)") {
-            return green
-        }
-        return Color.primary.opacity(0.70)
+        return termText
     }
 
     private var rebootHint: some View {
@@ -612,46 +649,23 @@ struct BreathingScale: ViewModifier {
     }
 }
 
-/// 日志末尾的流动省略号。
-struct StreamingDots: View {
+/// 终端方块光标：绿色实心长方块，约 0.55s 亮灭一次。
+struct BlockCursor: View {
     let tint: Color
-    @State private var phase = 0
+    var width: CGFloat = 7
+    var height: CGFloat = 12.5
+    @State private var visible = true
 
-    private let timer = Timer.publish(every: 0.34, on: .main, in: .common).autoconnect()
+    private let timer = Timer.publish(every: 0.55, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(0..<3, id: \.self) { index in
-                Circle()
-                    .fill(tint)
-                    .frame(width: 3.5, height: 3.5)
-                    .opacity(phase == index ? 1.0 : 0.25)
-                    .scaleEffect(phase == index ? 1.0 : 0.75)
-                    .animation(.easeInOut(duration: 0.24), value: phase)
+        RoundedRectangle(cornerRadius: 1.2, style: .continuous)
+            .fill(tint)
+            .frame(width: width, height: height)
+            .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+            .opacity(visible ? 1 : 0)
+            .onReceive(timer) { _ in
+                visible.toggle()
             }
-        }
-        .onReceive(timer) { _ in
-            phase = (phase + 1) % 3
-        }
-    }
-}
-
-/// 青色扫描光条：运行中横向往复滑动，暗示仍在处理。
-struct ScanningBar: View {
-    let tint: Color
-    @State private var shift: CGFloat = -0.55
-
-    var body: some View {
-        GeometryReader { geo in
-            LinearGradient(
-                colors: [tint.opacity(0), tint.opacity(0.75), tint.opacity(0)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .frame(width: geo.size.width * 0.42, height: geo.size.height)
-            .offset(x: shift * geo.size.width)
-            .animation(.easeInOut(duration: 1.35).repeatForever(autoreverses: true), value: shift)
-            .onAppear { shift = 0.55 }
-        }
     }
 }
