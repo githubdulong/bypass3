@@ -216,6 +216,21 @@ final class BypassManager: ObservableObject {
         }
     }
 
+    /// 主动重启设备：写内核只读代码页触发 panic，让系统强制重启并清空内核利用留下的状态。
+    func rebootDevice() {
+        guard ds_is_ready() else {
+            appendLog(L10n.t("(reboot) 内核利用未就绪，跳过重启", "(reboot) kernel exploit not ready, skipping"))
+            return
+        }
+
+        appendLog(L10n.t("(reboot) 正在触发内核重启，设备将在数秒内重启…", "(reboot) triggering kernel reboot; the device restarts in a few seconds…"))
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            let kernbase = ds_get_kernel_base()
+            ds_kwrite64(kernbase, 0xDEADBEEF)
+        }
+    }
+
     private func fail(_ message: String) {
         DispatchQueue.main.async {
             self.phase = .failed

@@ -4,6 +4,7 @@ import UIKit
 struct ContentView: View {
     @ObservedObject private var mgr = BypassManager.shared
     @Environment(\.colorScheme) private var colorScheme
+    @State private var showRebootConfirm = false
 
     private var blue: Color { Color(uiColor: .systemBlue) }
     private var indigo: Color { Color(uiColor: .systemIndigo) }
@@ -78,6 +79,13 @@ struct ContentView: View {
             }
         }
         .onAppear { mgr.bootstrap() }
+        .alert(L10n.t("重启设备？", "Restart Device?"), isPresented: $showRebootConfirm) {
+            Button(L10n.t("取消", "Cancel"), role: .cancel) {}
+            Button(L10n.t("重启", "Restart"), role: .destructive) { mgr.rebootDevice() }
+        } message: {
+            Text(L10n.t("会触发一次内核重启：屏幕可能短暂黑屏或卡一下，设备随后自动重启，约需 1 分钟。",
+                        "This triggers a kernel reboot: the screen may go black or freeze briefly, then the device restarts automatically (about a minute)."))
+        }
     }
 
     private var header: some View {
@@ -470,24 +478,44 @@ struct ContentView: View {
     }
 
     private var rebootHint: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "arrow.clockwise.circle.fill")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(orange)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "arrow.clockwise.circle.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(orange)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.t("建议重启一次设备", "Restart your device once"))
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.t("建议立刻重启一次设备", "Restart your device now"))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.primary)
 
-                Text(L10n.t("重启后修改才会稳定生效，否则系统重新校验时可能把 3 个 App 的侧载限制写回来。",
-                            "The change sticks properly after a restart; otherwise the system may write the 3-app sideload limit back during re-validation."))
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    Text(L10n.t("内核利用会在内核里留下未清理的残留，继续跑着可能随时崩溃重启；主动重启一次把残留清干净，之后系统就恢复正常。",
+                                "The kernel exploit leaves residual state inside the kernel; the system may panic and restart at any time. A deliberate restart clears it, and the system is back to normal afterwards."))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
             }
 
-            Spacer(minLength: 0)
+            Button {
+                showRebootConfirm = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "power")
+                        .font(.system(size: 13, weight: .bold))
+                    Text(L10n.t("立即重启设备", "Restart Device"))
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .background(orange, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .disabled(!mgr.exploitReady)
+            .opacity(mgr.exploitReady ? 1 : 0.5)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
