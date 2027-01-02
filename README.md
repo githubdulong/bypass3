@@ -45,6 +45,8 @@
 - [AlfieCG/libgrabkernel2](https://github.com/AlfieCG/libgrabkernel2)：内核缓存获取组件（MIT）。
 - Siguza/libkrw：libkrw 内核读写接口约定。
 
+更详细的来源与许可说明见 [NOTICE.md](NOTICE.md)。
+
 ## 构建
 
 工程由 XcodeGen 生成，GitHub Actions 在 macOS 上构建并签名 IPA。
