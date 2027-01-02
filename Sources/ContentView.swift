@@ -659,20 +659,36 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 7) {
-            Text("Unlimit3 · v\(appVersion)")
-                .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
-                .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.9 : 0.82))
+        VStack(spacing: 10) {
+            VStack(spacing: 5) {
+                Text("Unlimit3 · v\(appVersion)")
+                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.9 : 0.82))
 
-            Text(L10n.t("内核利用基于 Terminus（GPL-3.0）·Sources/KExploit",
-                        "Kernel exploit based on Terminus (GPL-3.0) · Sources/KExploit"))
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                Text(L10n.t("内核利用基于 Terminus（GPL-3.0）",
+                            "Kernel exploit based on Terminus (GPL-3.0)"))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+
+            VStack(spacing: 1) {
+                ForEach(creditRows, id: \.0) { row in
+                    creditRow(title: row.0, name: row.1, url: row.2)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(.primary.opacity(colorScheme == .dark ? 0.07 : 0.045))
+            )
 
             Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
-                HStack(spacing: 3) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
                     Text("GitHub")
                         .font(.system(size: 10, weight: .semibold))
                     Image(systemName: "arrow.up.right.square")
@@ -685,6 +701,57 @@ struct ContentView: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
+    }
+
+    private var creditRows: [(String, String, String)] {
+        [
+            (
+                L10n.t("漏洞与协议", "Vulnerability & protocol"),
+                "CVE-2026-132412",
+                "https://willenborg.dev/blog/missed-a-spot/"
+            ),
+            (
+                L10n.t("内核利用", "Kernel exploit"),
+                "lara · lara-f2",
+                "https://github.com/Ping-2o/lara-f2"
+            ),
+            (
+                L10n.t("偏移配置", "Offsets profiles"),
+                "ios-offsets-db",
+                "https://github.com/Ping-2o/ios-offsets-db"
+            ),
+            (
+                L10n.t("沙盒扩展", "Sandbox extension"),
+                "rooootdev/lara",
+                "https://github.com/rooootdev/lara"
+            ),
+            (
+                L10n.t("上游许可", "Upstream license"),
+                "Terminus · GPL-3.0",
+                "https://github.com/Revealer-team/Terminus"
+            ),
+        ]
+    }
+
+    private func creditRow(title: String, name: String, url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            HStack(spacing: 0) {
+                Text(title)
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Text(name)
+                    .font(.system(size: 9.5, weight: .semibold))
+                    .foregroundStyle(.primary.opacity(0.78))
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 8, weight: .semibold))
+                    .foregroundStyle(.secondary.opacity(0.8))
+                    .padding(.leading, 3)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, 2)
     }
 
     private var appVersion: String {
@@ -861,5 +928,4 @@ struct BlockCursor: View {
             }
     }
 }
-
 
