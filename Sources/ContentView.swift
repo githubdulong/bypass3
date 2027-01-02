@@ -107,6 +107,7 @@ struct ContentView: View {
                             }
 
                             footer
+                                .padding(.bottom, 2)
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 2)
@@ -438,7 +439,7 @@ struct ContentView: View {
                 .frame(height: 1)
 
             SelectableLogView(attributed: attributedLog, cursorColor: logPalette.green)
-                .frame(height: 240)
+                .frame(height: 168)
         }
         .background(termBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
@@ -660,18 +661,23 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 10) {
-            VStack(spacing: 5) {
-                Text("Unlimit3 · v\(appVersion)")
-                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.9 : 0.82))
-
-                Text(L10n.t("内核利用基于 Terminus（GPL-3.0）",
-                            "Kernel exploit based on Terminus (GPL-3.0)"))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+            Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.tint)
+                    Text("Unlimit3")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.92 : 0.86))
+                    Text("v\(appVersion)")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "arrow.up.right.square")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary.opacity(0.7))
+                }
             }
+            .buttonStyle(.plain)
 
             VStack(spacing: 1) {
                 ForEach(creditRows, id: \.0) { row in
@@ -684,23 +690,9 @@ struct ContentView: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(.primary.opacity(colorScheme == .dark ? 0.07 : 0.045))
             )
-
-            Link(destination: URL(string: "https://github.com/githubdulong/bypass3")!) {
-                HStack(spacing: 4) {
-                    Image(systemName: "chevron.left.forwardslash.chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
-                    Text("GitHub")
-                        .font(.system(size: 10, weight: .semibold))
-                    Image(systemName: "arrow.up.right.square")
-                        .font(.system(size: 9, weight: .semibold))
-                }
-                .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.top, 2)
     }
 
     private var creditRows: [(String, String, String)] {
@@ -928,4 +920,3 @@ struct BlockCursor: View {
             }
     }
 }
-
