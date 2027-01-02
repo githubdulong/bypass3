@@ -508,13 +508,26 @@ final class BypassManager: ObservableObject {
                 for app in pending {
                     _ = app.path.withCString { apfs_own($0, uid_t(501), gid_t(501)) }
 
+                    // 清理会阻止 removexattr 的 APFS 阻塞标志（immutable/append 等）。
+                    _ = app.path.withCString { apfs_clear_flags($0) }
+
                     errno = 0
-                    let rc = removexattr(app.path, xattrKey, 0)
-                    if rc == 0 || errno == ENOATTR {
+                    var rc = removexattr(app.path, xattrKey, 0)
+                    var code = rc == 0 ? 0 : errno
+
+                    // 仍失败（EPERM）时，申请该 bundle 路径的 read-write token 再试一次。
+                    if rc != 0 && code == EPERM {
+                        if app.path.withCString({ sbx_grant_path_token($0) }) == 0 {
+                            errno = 0
+                            rc = removexattr(app.path, xattrKey, 0)
+                            code = rc == 0 ? 0 : errno
+                        }
+                    }
+
+                    if rc == 0 || code == ENOATTR {
                         processed += 1
                         BypassManager.shared.appendLog(L10n.t("(bypass) 已解除：\(app.name)", "(bypass) removed flag: \(app.name)"))
                     } else {
-                        let code = errno
                         let reason = String(cString: strerror(code))
                         BypassManager.shared.appendLog("(bypass) removexattr failed \(app.path) errno=\(code) \(reason)")
                         failed += 1
